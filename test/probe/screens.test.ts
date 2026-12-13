@@ -152,6 +152,8 @@ describe("onProbeAct", () => {
     await until(t, () => t.host.actions.some((a) => a.action === "reload:content"), "reload:content");
     assert.deepEqual(t.ctx.probe!.results().map((r) => r.id), [...API_CHECKS]);
     for (const r of t.ctx.probe!.results()) assert.equal(r.ok, true, `${r.id}: ${r.summary}`);
+    assert.equal(t.ctx.probe!.results().find((r) => r.id === "CDG-13")?.ok, true);
+    assert.match(t.storage.getItem("kp.cfg.probe.results") ?? "", /CDG-13/);
   });
 
   it("run:<id> runs one API check; a TV check id or the screen not current → no reload", async () => {
@@ -162,6 +164,19 @@ describe("onProbeAct", () => {
     await t.run(onProbeAct(t.ctx, "run", ["CDG-01"]));
     assert.deepEqual(t.ctx.probe!.results().map((r) => r.id), ["CDG-01"]);
     assert.ok(!t.host.actions.some((a) => a.action.includes("reload:content")));
+  });
+
+  it("button message dispatch runs CDG-13 and persists its report result", async () => {
+    const t = await make();
+    await probe(t);
+    t.host.clearActions();
+    t.app.handleData({ message: msgs.act("probe", "run", "CDG-13") });
+    await until(t, () => t.ctx.probe!.results().some((r) => r.id === "CDG-13"), "CDG-13 result");
+    const result = t.ctx.probe!.results().find((r) => r.id === "CDG-13");
+    assert.equal(result?.ok, true, result?.summary ?? "no CDG-13 result");
+    assert.equal(t.mock.calls().length, 4);
+    assert.match(t.storage.getItem("kp.cfg.probe.results") ?? "", /CDG-13/);
+    assert.ok(t.host.actions.some((a) => a.action === "reload:content"));
   });
 
   it("persistWrite writes the marker and toasts", async () => {

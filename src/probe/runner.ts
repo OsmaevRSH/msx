@@ -15,7 +15,7 @@ export const CHECK_IDS: readonly CheckId[] = [
   "CDG-01", "CDG-02", "CDG-03", "CDG-04", "CDG-05", "CDG-06", "CDG-07", "CDG-08", "CDG-09", "CDG-10", "CDG-11", "CDG-12", "CDG-13",
 ];
 /** Порядок `runApi()`. */
-export const API_CHECKS: readonly CheckId[] = ["CDG-01", "CDG-02", "CDG-03", "CDG-04", "CDG-08", "CDG-09", "CDG-10"];
+export const API_CHECKS: readonly CheckId[] = ["CDG-01", "CDG-02", "CDG-03", "CDG-04", "CDG-08", "CDG-09", "CDG-10", "CDG-13"];
 
 const TAG = "probe";
 

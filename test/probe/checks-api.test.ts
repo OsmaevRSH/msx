@@ -416,9 +416,9 @@ describe("CDG-10: cold start against CNFR-01/02", () => {
 });
 
 describe("ProbeRunner", () => {
-  const API: CheckId[] = ["CDG-01", "CDG-02", "CDG-03", "CDG-04", "CDG-08", "CDG-09", "CDG-10"];
+  const API: CheckId[] = ["CDG-01", "CDG-02", "CDG-03", "CDG-04", "CDG-08", "CDG-09", "CDG-10", "CDG-13"];
 
-  it("runApi without login: 01, 02, 09, 10 run; 03, 04, 08 wait for login", async () => {
+  it("runApi without login: public CDG-01, 02, 09, 10, 13 run; 03, 04, 08 wait for login", async () => {
     const t = await make();
     await ready(t);
     const rs = await t.run(t.ctx.probe!.runApi());
