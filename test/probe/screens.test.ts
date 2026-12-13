@@ -55,14 +55,14 @@ async function until(t: TestApp, cond: () => boolean, what: string): Promise<voi
 }
 
 describe("probeScreen (spec §16.2, decision R-11)", () => {
-  it("without login: rows of CDG-01, 02, 09, 10, «Вход», no play tiles and no logout; no network", async () => {
+  it("without login: rows of CDG-01, 02, 09, 10, 13, «Вход», no play tiles and no network", async () => {
     const t = await make();
     const root = await probe(t);
     assert.equal(root.type, "pages");
     assert.equal(root.flag, "probe");
     assert.equal(root.cache, false);
     assert.equal(root.pages?.length, 1);
-    assert.deepEqual(checkRows(root), ["CDG-01", "CDG-02", "CDG-09", "CDG-10"]);
+    assert.deepEqual(checkRows(root), ["CDG-01", "CDG-02", "CDG-09", "CDG-10", "CDG-13"]);
     assert.equal(byLabel(root, "Вход")?.action, contentAction(P, ids.login()));
     assert.ok(!actions(root).some((a) => a.startsWith("video:resolve:")));
     assert.equal(byLabel(root, "Выйти из KinoPub"), undefined);
@@ -70,6 +70,12 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
       assert.ok(labels(root).includes(l), l);
     }
     assert.equal(t.mock.calls().length, 0);
+  });
+
+  it("offers a separate public button to check the trusted API addresses", async () => {
+    const t = await make();
+    const root = await probe(t);
+    assert.equal(byLabel(root, "Проверить адреса API")?.action, chain(["info:Проверка адресов API запущена", act("run", "CDG-13")]));
   });
 
   it("with login: 12 rows, tiles of the test title, grid, report, console, dev and logout", async () => {
@@ -104,11 +110,11 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
       const t = await make({ loggedIn });
       const root = await probe(t);
       const first = root.pages?.[0]?.items ?? [];
-      assert.deepEqual(first.slice(0, 3).map((i) => [i.id, i.layout]), [["b_runApi", "0,0,6,1"], ["b_report", "6,0,3,1"], ["b_console", "9,0,3,1"]]);
+      assert.deepEqual(first.slice(0, 4).map((i) => [i.id, i.layout]), [["b_runApi", "0,0,4,1"], ["b_apiRoutes", "4,0,4,1"], ["b_report", "8,0,2,1"], ["b_console", "10,0,2,1"]]);
       assert.deepEqual(all(root).filter((i) => i.focus === true).map((i) => i.id), ["b_runApi"]);
       assert.deepEqual([byId(root, "c_CDG-01")?.layout, byId(root, "c_CDG-02")?.layout], ["0,1,6,1", "6,1,6,1"]);
       // «Прокрутка 150 плиток» не влезает в 3 колонки: второй ряд плиток — по 4.
-      if (loggedIn) assert.deepEqual(["p_props", "p_grid"].map((id) => byId(root, id)?.layout), ["9,2,3,1", "8,3,4,1"]);
+      if (loggedIn) assert.deepEqual(["p_props", "p_grid"].map((id) => byId(root, id)?.layout), ["9,3,3,1", "8,4,4,1"]);
       for (const [n, page] of (root.pages ?? []).entries()) {
         const taken = new Set<string>();
         for (const i of page.items) {

@@ -28,7 +28,7 @@ export { devScreen } from "./devflags.ts";
 const TAG = "probe";
 const FLAG = "probe";
 /** Без входа доступны только проверки без токена. */
-const PUBLIC_CHECKS: readonly CheckId[] = ["CDG-01", "CDG-02", "CDG-09", "CDG-10"];
+const PUBLIC_CHECKS: readonly CheckId[] = ["CDG-01", "CDG-02", "CDG-09", "CDG-10", "CDG-13"];
 /** «Сетка 150» (CDG-12): обычный список «Фильмы» — догрузка порциями по 48 и префетч по фокусу. */
 const gridKey = (): string => encodeListKey({ src: "catalog", type: "movie", sort: "-updated" });
 /** CDG-07: 10 тиков вместо 60 — снимки идут чаще, проверка быстрее (спец. §16.2). */
@@ -47,6 +47,8 @@ const T = {
   report: "Отчёт",
   console: "Отчёт в консоль",
   consoleDone: "Отчёт выведен в консоль браузера",
+  apiRoutes: "Проверить адреса API",
+  apiRoutesStarted: "Проверка адресов API запущена",
   dev: "Переключатели развилок",
   logout: "Выйти из KinoPub",
   a1: "Видео: озвучка 1",
@@ -77,6 +79,7 @@ const NAMES: Readonly<Record<CheckId, string>> = {
   "CDG-10": "Холодный старт",
   "CDG-11": "Автопереход серии",
   "CDG-12": "Прокрутка и догрузка",
+  "CDG-13": "Адреса API",
 };
 
 const GRID_W = 12;
@@ -121,7 +124,7 @@ function grid(cells: Cell[]): MsxContentPage[] {
 /** Строка CDG; у проверок уровня API — запуск по нажатию. */
 function checkRow(id: CheckId, r: CheckResult | undefined): MsxContentItem {
   const item: MsxContentItem = { id: `c_${id}`, type: "control", layout: "0,0,6,1", label: msxText(`${id} · ${NAMES[id]} ${checkMark(r)}`) };
-  if (API_CHECKS.includes(id)) item.action = chain([`info:${T.checkStarted(id)}`, commitMsg(msgs.act("probe", "run", id))]);
+  if (API_CHECKS.includes(id) || id === "CDG-13") item.action = chain([`info:${T.checkStarted(id)}`, commitMsg(msgs.act("probe", "run", id))]);
   return item;
 }
 
@@ -165,9 +168,10 @@ export async function probeScreen(ctx: AppContext, page?: string): Promise<MsxCo
   const logged = ctx.auth.isLoggedIn();
   const byId = new Map(ctx.probe!.results().map((r) => [r.id, r]));
   const cells: Cell[] = [
-    { ...button("b_runApi", T.runApi, chain([`info:${T.apiStarted}`, commitMsg(msgs.act("probe", "runApi"))]), 6), focus: true },
-    button("b_report", T.report, contentAction(ctx.P, ids.probe("report:1")), 3),
-    button("b_console", T.console, commitMsg(msgs.act("probe", "console")), 3),
+    { ...button("b_runApi", T.runApi, chain([`info:${T.apiStarted}`, commitMsg(msgs.act("probe", "runApi"))]), 4), focus: true },
+    button("b_apiRoutes", T.apiRoutes, chain([`info:${T.apiRoutesStarted}`, commitMsg(msgs.act("probe", "run", "CDG-13"))]), 4),
+    button("b_report", T.report, contentAction(ctx.P, ids.probe("report:1")), 2),
+    button("b_console", T.console, commitMsg(msgs.act("probe", "console")), 2),
     ...(logged ? CHECK_IDS : PUBLIC_CHECKS).map((id) => checkRow(id, byId.get(id))),
     ...(logged ? await playTiles(ctx) : []),
     BREAK,

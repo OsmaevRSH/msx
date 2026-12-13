@@ -99,6 +99,45 @@ describe("CDG-02: CORS POST to /oauth2/device", () => {
   });
 });
 
+describe("CDG-13: trusted API routes without an account", () => {
+  it("makes exactly four public CORS requests with only the fixed fake token", async () => {
+    const t = await make();
+    const r = await run(t, "CDG-13");
+    assert.equal(r.ok, true, r.summary);
+    assert.match(r.summary, /4\/4 ожидаемых ответа/);
+    const calls = apiCalls(t);
+    assert.equal(calls.length, 4);
+    assert.deepEqual(calls.map((c) => [c.method, c.path, c.query]), [
+      ["GET", "/v1/types", "access_token=x"],
+      ["GET", "/v1/user", "access_token=x"],
+      ["GET", "/v1/types", "access_token=x"],
+      ["GET", "/v1/user", "access_token=x"],
+    ]);
+    assert.equal(t.ctx.auth.isLoggedIn(), false);
+    assert.equal(t.ctx.metrics.summary().counters["api:net"] ?? 0, 0);
+    assert.equal(t.ctx.metrics.summary().counters["api:timeout"] ?? 0, 0);
+  });
+
+  it("labels an unreadable browser fetch as CORS or network/TLS/DNS, not a false TLS diagnosis", async () => {
+    const t = await make();
+    t.mock.setScenario({ corsOff: true });
+    const r = await run(t, "CDG-13");
+    assert.equal(r.ok, false);
+    assert.match(r.summary, /CORS или сеть\/TLS\/DNS/);
+    assert.equal(apiCalls(t).length, 4, "no no-cors probe or retries");
+  });
+
+  it("keeps an HTTP 502 visible but marks it as an unexpected API response", async () => {
+    const t = await make();
+    t.mock.setScenario({ rules: [{ path: "^/v1/(types|user)$", status: 502 }] });
+    const r = await run(t, "CDG-13");
+    assert.equal(r.ok, false);
+    assert.match(r.summary, /0\/4 ожидаемых ответа/);
+    assert.ok(Object.values(r.values).every((v) => String(v).includes("HTTP 502")));
+    assert.equal(apiCalls(t).length, 4, "no retries after a server response");
+  });
+});
+
 describe("CDG-03: POST body accepted by /v1/device/notify", () => {
   const deviceTitle = (t: TestApp): string | undefined => [...t.mock.state.devices.values()][0]?.title;
 

@@ -153,6 +153,12 @@ function checkLines(r: Report, from: number, to: number): string[] {
   return CHECK_IDS.slice(from, to).map((id) => checkLine(id, byId.get(id)));
 }
 
+function routeLines(r: Report): string[] {
+  const routes = r.results.find((x) => x.id === "CDG-13");
+  if (routes === undefined) return [];
+  return ["CDG-13: адреса API", ...Object.values(routes.values).filter((v): v is string => typeof v === "string")];
+}
+
 function metricLines(r: Report): string[] {
   const { values, counters } = r.metrics;
   const out = [T.metrics];
@@ -198,8 +204,9 @@ function logLines(r: Report): string[] {
 /** 3–4 страницы по ≤ 12 строк: окружение и CDG-01…06; CDG-07…12 и что проверить самому; замеры; журнал. */
 export function reportPages(r: Report): string[][] {
   const pages = [
-    [...headerLines(r), ...checkLines(r, 0, 6)],
-    [...checkLines(r, 6, 12), T.hintAudio, T.hintButtons, T.hintGrid],
+    [...headerLines(r), ...checkLines(r, 0, 7)],
+    [...checkLines(r, 7, 13), T.hintAudio, T.hintButtons, T.hintGrid],
+    routeLines(r),
     metricLines(r),
     logLines(r),
   ];

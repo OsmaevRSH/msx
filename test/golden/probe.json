@@ -11,22 +11,29 @@
         {
           "id": "b_runApi",
           "type": "button",
-          "layout": "0,0,6,1",
+          "layout": "0,0,4,1",
           "label": "Запустить проверки API",
           "action": "[info:Проверки API запущены|interaction:commit:message:act:probe:runApi]",
           "focus": true
         },
         {
+          "id": "b_apiRoutes",
+          "type": "button",
+          "layout": "4,0,4,1",
+          "label": "Проверить адреса API",
+          "action": "[info:Проверка адресов API запущена|interaction:commit:message:act:probe:run:CDG-13]"
+        },
+        {
           "id": "b_report",
           "type": "button",
-          "layout": "6,0,3,1",
+          "layout": "8,0,2,1",
           "label": "Отчёт",
           "action": "content:request:interaction:probe:report:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "b_console",
           "type": "button",
-          "layout": "9,0,3,1",
+          "layout": "10,0,2,1",
           "label": "Отчёт в консоль",
           "action": "interaction:commit:message:act:probe:console"
         },
@@ -114,77 +121,84 @@
           "label": "CDG-12 · Прокрутка и догрузка —"
         },
         {
+          "id": "c_CDG-13",
+          "type": "control",
+          "layout": "0,1,6,1",
+          "label": "CDG-13 · Адреса API —",
+          "action": "[info:Проверка CDG-13 запущена|interaction:commit:message:act:probe:run:CDG-13]"
+        },
+        {
           "type": "space",
-          "layout": "0,1,12,1",
+          "layout": "0,2,12,1",
           "text": "Тестовый тайтл: «Тестовый сериал 1004» S1E1; автопереход S1E10 → S2E1"
         },
         {
           "id": "p_a1",
           "type": "button",
-          "layout": "0,2,3,1",
+          "layout": "0,3,3,1",
           "label": "Видео: озвучка 1",
           "action": "video:resolve:request:interaction:play:probe:a1:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_a2",
           "type": "button",
-          "layout": "3,2,3,1",
+          "layout": "3,3,3,1",
           "label": "Видео: озвучка 2",
           "action": "video:resolve:request:interaction:play:probe:a2:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_hls2",
           "type": "button",
-          "layout": "6,2,3,1",
+          "layout": "6,3,3,1",
           "label": "Видео: HLS2",
           "action": "video:resolve:request:interaction:play:probe:hls2:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_props",
           "type": "button",
-          "layout": "9,2,3,1",
+          "layout": "9,3,3,1",
           "label": "Кнопки плеера",
           "action": "video:resolve:request:interaction:play:probe:props:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_ticks",
           "type": "button",
-          "layout": "0,3,4,1",
+          "layout": "0,4,4,1",
           "label": "События плеера",
           "action": "video:resolve:request:interaction:play:probe:ticks:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_autonext",
           "type": "button",
-          "layout": "4,3,4,1",
+          "layout": "4,4,4,1",
           "label": "Автопереход серии",
           "action": "video:resolve:request:interaction:play:probe:autonext:1004:1004010:1:10@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_grid",
           "type": "button",
-          "layout": "8,3,4,1",
+          "layout": "8,4,4,1",
           "label": "Прокрутка 150 плиток",
           "action": "[interaction:commit:message:act:probe:grid|content:request:interaction:list:Y2F0YWxvZ3x0eXBlPW1vdmllfHNvcnQ9LXVwZGF0ZWQ@https://example.github.io/msx/app/index.html]"
         },
         {
           "id": "b_persist",
           "type": "button",
-          "layout": "0,4,4,1",
+          "layout": "0,5,4,1",
           "label": "Записать маркер хранилища",
           "action": "interaction:commit:message:act:probe:persistWrite"
         },
         {
           "id": "b_dev",
           "type": "button",
-          "layout": "4,4,4,1",
+          "layout": "4,5,4,1",
           "label": "Переключатели развилок",
           "action": "content:request:interaction:dev@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "b_logout",
           "type": "button",
-          "layout": "8,4,4,1",
+          "layout": "8,5,4,1",
           "label": "Выйти из KinoPub",
           "action": "panel:request:interaction:panel:setting:account@https://example.github.io/msx/app/index.html"
         }

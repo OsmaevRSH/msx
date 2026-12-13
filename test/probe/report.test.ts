@@ -108,6 +108,16 @@ describe("buildReport and reportLine (spec §13, CM-05)", () => {
 });
 
 describe("reportPages: text pages for a photo (spec §13)", () => {
+  it("shows CDG-13 exact host, route, status and time on its own report page", async () => {
+    const t = await make();
+    await t.run(t.ctx.probe!.run("CDG-13"));
+    const all = reportPages(buildReport(t.ctx)).flat();
+    assert.ok(all.includes("CDG-13: адреса API"));
+    for (const route of ["/v1/types", "/v1/user"]) {
+      assert.ok(all.some((line) => line.includes(route) && line.includes("HTTP 401") && line.includes("мс")), route);
+    }
+  });
+
   it("2–4 pages of ≤ 12 lines; one row per CDG with ✓/✗/—", async () => {
     const t = await make();
     t.ctx.probe!.record({ id: "CDG-05", ok: true, summary: "TTFF p50 1,9 с p95 2,4 с", values: { a1: 1900 }, at: 1 });

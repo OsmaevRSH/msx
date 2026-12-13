@@ -20,6 +20,7 @@ const CORS_ATTEMPTS = 3;
 const CORS_PAUSE_MS = 5000;
 const PROBE_TIMEOUT_MS = 8000;
 const OAUTH_TIMEOUT_MS = 15_000;
+const ROUTE_TIMEOUT_MS = 6000;
 const DEVICE_FIELDS = ["code", "user_code", "verification_uri", "interval", "expires_in"] as const;
 const TIMED_REPEATS = 3;
 const CATALOG_PERPAGE = 48;
@@ -101,6 +102,47 @@ export async function checkOauthPost(ctx: AppContext): Promise<CheckResult> {
   if (missing.length > 0) values.missing = missing.join(",");
   const summary = ok ? "200, все 5 полей" : `${res.status}${missing.length > 0 ? `, нет полей: ${missing.join(", ")}` : ""}`;
   return result(ctx, "CDG-02", ok, summary, values);
+}
+
+// --- CDG-13 ---
+
+const PUBLIC_ROUTES = ["/v1/types", "/v1/user"] as const;
+
+/**
+ * Один публичный CORS-запрос. `fetch` не раскрывает, был ли TypeError следствием CORS, DNS, TCP или TLS;
+ * не делаем второй `no-cors` запрос: CDG-13 обязан оставаться матрицей из четырёх прямых запросов.
+ */
+async function checkPublicRoute(ctx: AppContext, origin: string, path: (typeof PUBLIC_ROUTES)[number]): Promise<{ text: string; ok: boolean }> {
+  const ac = new AbortController();
+  let timedOut = false;
+  const timer = ctx.clock.setTimeout(() => {
+    timedOut = true;
+    ac.abort();
+  }, ROUTE_TIMEOUT_MS);
+  const url = `${origin.replace(/\/+$/, "")}${path}?access_token=x`;
+  const t0 = ctx.clock.perf();
+  try {
+    const res = await ctx.fetch(url, { method: "GET", mode: "cors", credentials: "omit", signal: ac.signal });
+    const ok = res.status === 401 || (res.status >= 200 && res.status < 300);
+    return { text: `${origin}${path} · HTTP ${res.status} · ${Math.round(ctx.clock.perf() - t0)} мс`, ok };
+  } catch {
+    const kind = timedOut ? "таймаут" : "CORS или сеть/TLS/DNS";
+    return { text: `${origin}${path} · ${kind} · ${Math.round(ctx.clock.perf() - t0)} мс`, ok: false };
+  } finally {
+    ctx.clock.clearTimeout(timer);
+  }
+}
+
+/** Четыре безопасных запроса к двум origin сборки: без аккаунта, секретов, повторов и circuit breaker. */
+export async function checkApiRoutes(ctx: AppContext): Promise<CheckResult> {
+  const rows: { text: string; ok: boolean }[] = [];
+  for (const origin of [ctx.build.apiBase, ctx.build.apiFallbackBase]) {
+    for (const path of PUBLIC_ROUTES) rows.push(await checkPublicRoute(ctx, origin, path));
+  }
+  const values = Object.fromEntries(rows.map((row, i) => [`route${i + 1}`, row.text]));
+  const passed = rows.filter((row) => row.ok).length;
+  const summary = `${passed}/${rows.length} ожидаемых ответа; подробности в отчёте${passed === rows.length ? "" : "; CORS или сеть/TLS/DNS неразличимы браузеру"}`;
+  return result(ctx, "CDG-13", passed === rows.length, summary, values);
 }
 
 // --- CDG-03 ---
