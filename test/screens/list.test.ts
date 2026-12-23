@@ -70,7 +70,7 @@ describe("listScreen (S5, CC-05)", () => {
     const { items: _items, template, options: _options, inserts, ...root } = s;
     assert.deepEqual(root, {
       type: "list", flag: listFlag(MOVIES), cache: false, reuse: false, preload: "next",
-      headline: "Фильмы · Обновлённые", extension: "{ico:msx-red:stop} Обновлённые · 203 фильма",
+      headline: "Фильмы · Обновлённые", extension: "{ico:msx-red:stop} Фильтры · 203 фильма",
     });
     assert.deepEqual(template, gridTemplate(t.ctx));
     const tiles = items(s);
@@ -146,7 +146,7 @@ describe("listScreen (S5, CC-05)", () => {
     const calls = b.mock.calls().length;
     const s = await b.request(ids.list(MOVIES));
     assert.equal(items(s).length, 48);
-    assert.equal(s.extension, "{ico:msx-red:stop} Обновлённые · 203 фильма  {ico:msx-yellow:history} нет связи");
+    assert.equal(s.extension, "{ico:msx-red:stop} Фильтры · 203 фильма  {ico:msx-yellow:history} нет связи");
     assert.deepEqual(items(s).at(-1)?.live, live(MOVIES, "down", 48));
     assert.equal(b.mock.calls().length, calls, "the replace gets the late list without a new request");
   });
@@ -171,7 +171,7 @@ describe("listScreen (S5, CC-05)", () => {
       await waitFor(b, () => b.host.actions.length > 0, "the late replace");
       const s = await b.request(ids.list(MOVIES));
       assert.equal(items(s).length, 48);
-      assert.equal(s.extension, `{ico:msx-red:stop} Обновлённые · 203 фильма  {ico:msx-yellow:history} ${mark}`);
+      assert.equal(s.extension, `{ico:msx-red:stop} Фильтры · 203 фильма  {ico:msx-yellow:history} ${mark}`);
     });
   }
 
@@ -238,11 +238,11 @@ describe("listScreen (S5, CC-05)", () => {
     const drama = await t.request(ids.list(key));
     const total = (await t.run(t.ctx.repo.listPage(listSource(decodeListKey(key)), 1))).value.pagination.totalItems ?? 0;
     assert.ok(total > 4, `${total}`);
-    assert.match(drama.extension ?? "", new RegExp(`^\\{ico:msx-red:stop\\} Рейтинг КП · Драма · ${total} фильм(а|ов)?$`));
+    assert.match(drama.extension ?? "", new RegExp(`^\\{ico:msx-red:stop\\} Фильтры · Драма · ${total} фильм(а|ов)?$`));
     const concerts = await t.request(ids.list(CONCERTS));
-    assert.equal(concerts.extension, "{ico:msx-red:stop} Обновлённые · 30 концертов");
+    assert.equal(concerts.extension, "{ico:msx-red:stop} Фильтры · 30 концертов");
     const mixed = await t.request(ids.list(catalogKey("movie,serial", { genre: "23" })));
-    assert.match(mixed.extension ?? "", /^\{ico:msx-red:stop\} Обновлённые · Мультфильмы · \d+ шт\.$/);
+    assert.match(mixed.extension ?? "", /^\{ico:msx-red:stop\} Фильтры · Мультфильмы · \d+ шт\.$/);
   });
 
   it("V-12, §11.5: the red button of a catalog opens «Сортировка и фильтры» at once; its rows show the current values and close it before their panel", async () => {

@@ -26,7 +26,7 @@ const word = (d: Dict, code: string): string | undefined => {
 
 /**
  * «Дубляж · Студия Альфа · стерео»: язык — только не русский или без типа и студии; AC3 помечен, а при выключенном
- * «Разрешить AC3» строка приглушена — AVPlay части ТВ его не играет (Plan B F12).
+ * автовыборе AC3 дорожку всё равно можно выбрать вручную.
  */
 export function audioName(a: Audio, allowAc3: boolean): string {
   const parts = [a.typeTitle, a.authorTitle].filter((s): s is string => s !== undefined && s !== "");
@@ -36,7 +36,7 @@ export function audioName(a: Audio, allowAc3: boolean): string {
   const ac3 = a.codec.toLowerCase() === "ac3";
   const sound = [CHANNELS[a.channels] ?? "", ac3 ? "AC3" : ""].filter((s) => s !== "").join(" ");
   const out = sound === "" ? parts.join(" · ") : `${parts.join(" · ")} · ${sound}`;
-  return ac3 && !allowAc3 ? dim(out) : out;
+  return ac3 && !allowAc3 ? out + " · вручную" : out;
 }
 
 /** «Английские», «Английские · только надписи»; языки вне словаря — кодом заглавными. */

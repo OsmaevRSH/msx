@@ -236,6 +236,17 @@ describe("pickAudio", () => {
     }
   });
 
+  it("matches the chosen format across episodes even when indexes change, with a same-studio fallback", () => {
+    const voice = { lang: "rus", typeId: 3, authorId: 13 };
+    const stereo = audio({ ...voice, index: 2, codec: "aac", channels: 2 });
+    const surround = audio({ ...voice, index: 9, codec: "AAC", channels: 6 });
+    const other = audio({ ...voice, authorId: 12, index: 1, codec: "aac", channels: 6 });
+    const prefs = { ...BASE, titleAudioKey: audioKey(stereo), titleFormat: "aac|6", audioAuthors: [12] };
+    assert.equal(pickAudio([other, stereo, surround], prefs), surround);
+    assert.equal(pickAudio([other, stereo], prefs), stereo);
+    assert.equal(pickAudio([], prefs), undefined);
+  });
+
   it("prefers the author higher in the list", () => {
     const audios = [audio({ index: 1, authorId: 51 }), audio({ index: 2, authorId: 13 })];
     assert.equal(pickAudio(audios, { ...BASE, audioAuthors: [13, 51] })?.index, 2);

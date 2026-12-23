@@ -11,6 +11,7 @@ export interface SelectPrefs {
   audioAuthors: number[];
   allowAc3: boolean;
   titleAudioKey?: string;
+  titleFormat?: string;
   titleQuality?: number;
   subsLang: string;
   titleSubs?: string;
@@ -29,6 +30,7 @@ export function selectPrefs(p: Prefs, itemId: number): SelectPrefs {
   if (p.audioType !== undefined) out.audioType = p.audioType;
   const titleAudioKey = p.titleAudio[id];
   if (titleAudioKey !== undefined) out.titleAudioKey = titleAudioKey;
+  if (p.titleFormat?.[id]) out.titleFormat = p.titleFormat[id];
   const titleQuality = p.titleQuality[id];
   if (titleQuality !== undefined) out.titleQuality = titleQuality;
   const titleSubs = p.titleSubs[id];
@@ -55,6 +57,11 @@ export function parseSubsValue(v: string): SubsChoice | "off" {
 /** Ключ озвучки без кодека: одна озвучка в строках AAC 2.0, AAC 5.1 и AC3 даёт один ключ (Plan B §5.5, F12). */
 export function audioKey(a: Audio): string {
   return `${a.lang}|${a.typeId ?? ""}|${a.authorId ?? ""}`;
+}
+
+/** Номер дорожки может измениться между сериями. Формат уточняет выбор в пределах одной озвучки. */
+export function audioFormat(a: Audio): string {
+  return `${a.codec.toLowerCase()}|${a.channels}`;
 }
 
 const sameLang = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
@@ -93,7 +100,8 @@ export function pickFile(files: FileInfo[], p: SelectPrefs, kind: StreamKind = "
 export function scoreAudio(a: Audio, p: SelectPrefs): number {
   const codec = a.codec.toLowerCase();
   const manual = p.titleAudioKey !== undefined && audioKey(a) === p.titleAudioKey;
-  let s = manual ? 1000 : 0;
+  const exact = manual && p.titleFormat === audioFormat(a);
+  let s = exact ? 2000 : manual ? 1000 : 0;
   if (a.authorId !== undefined) {
     const k = p.audioAuthors.indexOf(a.authorId);
     if (k >= 0) s += 500 - 10 * k;

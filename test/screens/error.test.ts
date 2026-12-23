@@ -17,7 +17,7 @@ const LOGIN = `content:request:interaction:login@${TEST_P}`;
 const SEARCH = `content:request:interaction:search@${TEST_P}`;
 
 const TEXTS: [KpErrorCode, string][] = [
-  ["KP-NET", "Нет связи с KinoPub. Проверьте VPN"],
+  ["KP-NET", "Нет связи с KinoPub. Проверьте подключение"],
   ["KP-429", "Слишком много запросов к KinoPub. Подождите минуту и нажмите «Повторить»"],
   ["KP-5XX", "KinoPub не отвечает"],
   ["KP-404", "Тайтл недоступен или удалён из каталога"],
@@ -38,8 +38,8 @@ describe("errorText", () => {
   }
 
   // QA-API-9: 403 — проверка бота Cloudflare или запрет выхода VPN; HTML вместо JSON со статусом ошибки — страница прокси.
-  it("KP-BAD with status 403, JSON or an HTML page → «KinoPub отклонил запрос (403). Смените сервер VPN»", () => {
-    const text = "KinoPub отклонил запрос (403). Смените сервер VPN";
+  it("KP-BAD with status 403, JSON or an HTML page → «KinoPub отклонил запрос (403). Проверьте доступ к сервису»", () => {
+    const text = "KinoPub отклонил запрос (403). Проверьте доступ к сервису";
     assert.deepEqual(errorText(new KpError("KP-BAD", "http-403", 403, "Forbidden")), { code: "KP-BAD", text });
     assert.deepEqual(errorText(new KpError("KP-BAD", "not-json", 403, "text/html")), { code: "KP-BAD", text });
   });
@@ -69,7 +69,7 @@ describe("errorScreen (S14)", () => {
       { type: info?.type, layout: info?.layout, headline: info?.headline, text: info?.text },
       {
         type: "space", layout: "0,0,12,4", headline: "{ico:msx-yellow:warning} Не удалось загрузить",
-        text: "Нет связи с KinoPub. Проверьте VPN{br}Код: KP-NET",
+        text: "Нет связи с KinoPub. Проверьте подключение{br}Код: KP-NET",
       },
     );
     assert.deepEqual(buttons(s), [

@@ -9,19 +9,19 @@
     {
       "items": [
         {
-          "id": "b_runApi",
+          "id": "b_apiRoutes",
           "type": "button",
           "layout": "0,0,4,1",
-          "label": "Запустить проверки API",
-          "action": "[info:Проверки API запущены|interaction:commit:message:act:probe:runApi]",
+          "label": "Связь с KinoPub",
+          "action": "[info:Проверка адресов API запущена|interaction:commit:message:act:probe:run:CDG-13]",
           "focus": true
         },
         {
-          "id": "b_apiRoutes",
+          "id": "b_runApi",
           "type": "button",
           "layout": "4,0,4,1",
-          "label": "Проверить адреса API",
-          "action": "[info:Проверка адресов API запущена|interaction:commit:message:act:probe:run:CDG-13]"
+          "label": "Расширенный тест",
+          "action": "[info:Проверяем API и устройство|interaction:commit:message:act:probe:runApi]"
         },
         {
           "id": "b_report",
@@ -34,36 +34,88 @@
           "id": "b_console",
           "type": "button",
           "layout": "10,0,2,1",
-          "label": "Отчёт в консоль",
+          "label": "В консоль",
           "action": "interaction:commit:message:act:probe:console"
+        },
+        {
+          "type": "space",
+          "layout": "0,1,12,1",
+          "text": "Связь и каталог"
+        },
+        {
+          "id": "c_CDG-13",
+          "type": "control",
+          "layout": "0,2,6,1",
+          "label": "CDG-13 · Связь с KinoPub —",
+          "action": "[info:Проверка CDG-13 запущена|interaction:commit:message:act:probe:run:CDG-13]"
         },
         {
           "id": "c_CDG-01",
           "type": "control",
-          "layout": "0,1,6,1",
+          "layout": "6,2,6,1",
           "label": "CDG-01 · Доступ к API (CORS) —",
           "action": "[info:Проверка CDG-01 запущена|interaction:commit:message:act:probe:run:CDG-01]"
         },
         {
           "id": "c_CDG-02",
           "type": "control",
-          "layout": "6,1,6,1",
+          "layout": "0,3,6,1",
           "label": "CDG-02 · Запрос кода входа —",
           "action": "[info:Проверка CDG-02 запущена|interaction:commit:message:act:probe:run:CDG-02]"
         },
         {
           "id": "c_CDG-03",
           "type": "control",
-          "layout": "0,2,6,1",
+          "layout": "6,3,6,1",
           "label": "CDG-03 · Отправка данных (POST) —",
           "action": "[info:Проверка CDG-03 запущена|interaction:commit:message:act:probe:run:CDG-03]"
         },
         {
           "id": "c_CDG-04",
           "type": "control",
-          "layout": "6,2,6,1",
+          "layout": "0,4,6,1",
           "label": "CDG-04 · Вход и каталог —",
           "action": "[info:Проверка CDG-04 запущена|interaction:commit:message:act:probe:run:CDG-04]"
+        },
+        {
+          "id": "c_CDG-08",
+          "type": "control",
+          "layout": "6,4,6,1",
+          "label": "CDG-08 · Прогресс просмотра —",
+          "action": "[info:Проверка CDG-08 запущена|interaction:commit:message:act:probe:run:CDG-08]"
+        },
+        {
+          "type": "space",
+          "layout": "0,5,12,1",
+          "text": "Далее — запуск, хранилище и плеер ↓"
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "type": "space",
+          "layout": "0,0,12,1",
+          "text": "Устройство · время запуска и хранилище"
+        },
+        {
+          "id": "c_CDG-09",
+          "type": "control",
+          "layout": "0,1,6,1",
+          "label": "CDG-09 · Хранилище —",
+          "action": "[info:Проверка CDG-09 запущена|interaction:commit:message:act:probe:run:CDG-09]"
+        },
+        {
+          "id": "c_CDG-10",
+          "type": "control",
+          "layout": "6,1,6,1",
+          "label": "CDG-10 · Холодный старт —",
+          "action": "[info:Проверка CDG-10 запущена|interaction:commit:message:act:probe:run:CDG-10]"
+        },
+        {
+          "type": "space",
+          "layout": "0,2,12,1",
+          "text": "Воспроизведение и навигация"
         },
         {
           "id": "c_CDG-05",
@@ -84,121 +136,93 @@
           "label": "CDG-07 · События плеера —"
         },
         {
-          "id": "c_CDG-08",
+          "id": "c_CDG-11",
           "type": "control",
           "layout": "6,4,6,1",
-          "label": "CDG-08 · Прогресс просмотра —",
-          "action": "[info:Проверка CDG-08 запущена|interaction:commit:message:act:probe:run:CDG-08]"
+          "label": "CDG-11 · Автопереход серии —"
         },
         {
-          "id": "c_CDG-09",
+          "id": "c_CDG-12",
           "type": "control",
           "layout": "0,5,6,1",
-          "label": "CDG-09 · Хранилище —",
-          "action": "[info:Проверка CDG-09 запущена|interaction:commit:message:act:probe:run:CDG-09]"
-        },
-        {
-          "id": "c_CDG-10",
-          "type": "control",
-          "layout": "6,5,6,1",
-          "label": "CDG-10 · Холодный старт —",
-          "action": "[info:Проверка CDG-10 запущена|interaction:commit:message:act:probe:run:CDG-10]"
+          "label": "CDG-12 · Прокрутка и догрузка —"
         }
       ]
     },
     {
       "items": [
         {
-          "id": "c_CDG-11",
-          "type": "control",
-          "layout": "0,0,6,1",
-          "label": "CDG-11 · Автопереход серии —"
-        },
-        {
-          "id": "c_CDG-12",
-          "type": "control",
-          "layout": "6,0,6,1",
-          "label": "CDG-12 · Прокрутка и догрузка —"
-        },
-        {
-          "id": "c_CDG-13",
-          "type": "control",
-          "layout": "0,1,6,1",
-          "label": "CDG-13 · Адреса API —",
-          "action": "[info:Проверка CDG-13 запущена|interaction:commit:message:act:probe:run:CDG-13]"
-        },
-        {
           "type": "space",
-          "layout": "0,2,12,1",
+          "layout": "0,0,12,1",
           "text": "Тестовый тайтл: «Тестовый сериал 1004» S1E1; автопереход S1E10 → S2E1"
         },
         {
           "id": "p_a1",
           "type": "button",
-          "layout": "0,3,3,1",
+          "layout": "0,1,3,1",
           "label": "Видео: озвучка 1",
           "action": "video:resolve:request:interaction:play:probe:a1:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_a2",
           "type": "button",
-          "layout": "3,3,3,1",
+          "layout": "3,1,3,1",
           "label": "Видео: озвучка 2",
           "action": "video:resolve:request:interaction:play:probe:a2:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_hls2",
           "type": "button",
-          "layout": "6,3,3,1",
+          "layout": "6,1,3,1",
           "label": "Видео: HLS2",
           "action": "video:resolve:request:interaction:play:probe:hls2:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_props",
           "type": "button",
-          "layout": "9,3,3,1",
+          "layout": "9,1,3,1",
           "label": "Кнопки плеера",
           "action": "video:resolve:request:interaction:play:probe:props:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_ticks",
           "type": "button",
-          "layout": "0,4,4,1",
+          "layout": "0,2,4,1",
           "label": "События плеера",
           "action": "video:resolve:request:interaction:play:probe:ticks:1004:1004001:1:1@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_autonext",
           "type": "button",
-          "layout": "4,4,4,1",
+          "layout": "4,2,4,1",
           "label": "Автопереход серии",
           "action": "video:resolve:request:interaction:play:probe:autonext:1004:1004010:1:10@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "p_grid",
           "type": "button",
-          "layout": "8,4,4,1",
+          "layout": "8,2,4,1",
           "label": "Прокрутка 150 плиток",
           "action": "[interaction:commit:message:act:probe:grid|content:request:interaction:list:Y2F0YWxvZ3x0eXBlPW1vdmllfHNvcnQ9LXVwZGF0ZWQ@https://example.github.io/msx/app/index.html]"
         },
         {
           "id": "b_persist",
           "type": "button",
-          "layout": "0,5,4,1",
+          "layout": "0,3,4,1",
           "label": "Записать маркер хранилища",
           "action": "interaction:commit:message:act:probe:persistWrite"
         },
         {
           "id": "b_dev",
           "type": "button",
-          "layout": "4,5,4,1",
+          "layout": "4,3,4,1",
           "label": "Переключатели развилок",
           "action": "content:request:interaction:dev@https://example.github.io/msx/app/index.html"
         },
         {
           "id": "b_logout",
           "type": "button",
-          "layout": "8,5,4,1",
+          "layout": "8,3,4,1",
           "label": "Выйти из KinoPub",
           "action": "panel:request:interaction:panel:setting:account@https://example.github.io/msx/app/index.html"
         }

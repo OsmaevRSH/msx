@@ -8,7 +8,7 @@ import type { MsxContentItem, MsxContentRoot } from "../msx/types.ts";
 import { type EpRef, findUnit } from "../playback/episodes.ts";
 import { playLabel } from "../playback/resolve.ts";
 import { type SubsChoice, parseSubsValue, subsValue } from "../playback/prefs.ts";
-import { pickAudio, pickFile, pickSubtitle, selectPrefs } from "../playback/select.ts";
+import { audioFormat, pickAudio, pickFile, pickSubtitle, selectPrefs } from "../playback/select.ts";
 import { qualityOf, withLoc } from "../playback/url.ts";
 import { positionFrom } from "../progress/samples.ts";
 import { type ListKey, decodeListKey, encodeListKey, ids, listFlag, msgs } from "../router/ids.ts";
@@ -165,9 +165,11 @@ const panelAct = (name: string, ...args: (string | number)[]): string => commitM
 async function audioPanel(ctx: AppContext, a: UnitArgs): Promise<MsxContentRoot> {
   const { unit } = await titleUnit(ctx, a.id, a.mid);
   const p = ctx.prefs.get();
-  const cur = pickAudio(unit.audios, selectPrefs(p, a.id));
+  const prefs = selectPrefs(p, a.id);
+  const cur = pickAudio(unit.audios, prefs);
+  const missing = cur && prefs.titleFormat && audioFormat(cur) !== prefs.titleFormat;
   const audios = unit.audios.slice().sort((x, y) => x.index - y.index);
-  return choicePanel(ctx, T.audio, audios.map((x) => ({
+  return choicePanel(ctx, missing ? "Озвучка · выбранный формат недоступен" : T.audio, audios.map((x) => ({
     label: audioName(x, p.allowAc3), action: panelAct("audio", a.id, a.mid, x.index, a.where), current: x.index === cur?.index,
   })));
 }
@@ -304,7 +306,7 @@ export async function onPanelAct(ctx: AppContext, name: string, args: string[]):
 
 const badArgs = (ctx: AppContext, name: string, args: string[]): void => ctx.log.warn(TAG, "bad_args", { name, args });
 
-/** `audio:<id>:<mid>:<index>:<c|p>`. Ключ озвучки без кодека (Plan B F12): строки одной озвучки дают один выбор. */
+/** `audio:<id>:<mid>:<index>:<c|p>`. Выбор студии и формата действует на весь тайтл. */
 async function chooseAudio(ctx: AppContext, args: string[]): Promise<void> {
   const [id, mid, index, w] = [int(args[0], 1), int(args[1], 1), int(args[2], 1), where(args[3])];
   if (id === undefined || mid === undefined || index === undefined || w === undefined) return badArgs(ctx, "audio", args);

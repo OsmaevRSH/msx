@@ -196,21 +196,41 @@ describe("panelScreen: sort and genre (S6)", () => {
 });
 
 describe("panelScreen: audio, quality, subtitles (S10)", () => {
-  it("audio of MOVIE_AUDIO12: a row per track «type · studio · channels», AC3 rows dimmed while AC3 is not allowed", async () => {
+  it("audio of MOVIE_AUDIO12: a row per track «type · studio · channels», AC3 marked for manual use when automatic selection is off", async () => {
     const t = await make();
     let s = await panel(t, "audio", A12, M12, "c");
     assert.equal(s.headline, "Озвучка");
     assert.equal(rows(s).length, 12);
     assert.deepEqual(current(s), [`${CHECK}Дубляж · Студия Альфа · стерео`]);
     assert.equal(labels(s)[1], "Дубляж · Студия Альфа · 5.1");
-    assert.equal(labels(s)[2], "{txt:msx-white-soft:Дубляж · Студия Альфа · 5.1 AC3}");
+    assert.equal(labels(s)[2], "Дубляж · Студия Альфа · 5.1 AC3 · вручную");
     assert.equal(labels(s)[8], "Многоголосый · Студия Эпсилон · Украинский · стерео");
     assert.equal(labels(s)[9], "Оригинал · Английский · стерео");
-    assert.equal(labels(s).filter((l) => l?.startsWith("{txt:msx-white-soft:")).length, 3);
+    assert.equal(labels(s).filter((l) => l?.endsWith(" · вручную")).length, 3);
     assert.equal(rows(s)[3].action, commitMsg(msgs.act("panel", "audio", A12, M12, 4, "c")));
     t.ctx.prefs.update({ allowAc3: true });
     s = await panel(t, "audio", A12, M12, "c");
     assert.equal(labels(s)[2], "Дубляж · Студия Альфа · 5.1 AC3");
+  });
+
+  for (const [index, format] of [[2, "aac|6"], [3, "ac3|6"]] as const) {
+    it(`manual ${format} keeps the selected audio row and HLS1 track`, async () => {
+      const t = await make();
+      await act(t, "audio", A12, M12, index, "c");
+      assert.equal(t.ctx.prefs.get().titleFormat?.[A12], format);
+      const menu = await panel(t, "audio", A12, M12, "c");
+      assert.ok(rows(menu)[index - 1].focus);
+      assert.ok(rows(menu)[index - 1].label?.startsWith(CHECK));
+      const res = await t.request(ids.playContinue(A12));
+      assert.ok(String(res.url).includes(`/master-v1a${index}.m3u8`));
+    });
+  }
+
+  it("changing only the channel layout in the player resumes at the same position", async () => {
+    const t = await make();
+    t.host.responses.set("video", { video: { data: { position: 87 } } });
+    await act(t, "audio", A12, M12, 2, "p");
+    assert.match(actions(t)[0], /:at87@/);
   });
 
   it("audio choice before start: kept for the title, the card reloads", async () => {

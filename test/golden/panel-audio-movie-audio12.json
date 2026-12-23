@@ -19,7 +19,7 @@
       "action": "interaction:commit:message:act:panel:audio:2004:2004001:2:c"
     },
     {
-      "label": "{txt:msx-white-soft:Дубляж · Студия Альфа · 5.1 AC3}",
+      "label": "Дубляж · Студия Альфа · 5.1 AC3 · вручную",
       "action": "interaction:commit:message:act:panel:audio:2004:2004001:3:c"
     },
     {
@@ -31,7 +31,7 @@
       "action": "interaction:commit:message:act:panel:audio:2004:2004001:5:c"
     },
     {
-      "label": "{txt:msx-white-soft:Многоголосый · Студия Бета · 5.1 AC3}",
+      "label": "Многоголосый · Студия Бета · 5.1 AC3 · вручную",
       "action": "interaction:commit:message:act:panel:audio:2004:2004001:6:c"
     },
     {
@@ -55,7 +55,7 @@
       "action": "interaction:commit:message:act:panel:audio:2004:2004001:11:c"
     },
     {
-      "label": "{txt:msx-white-soft:Оригинал · Английский · 5.1 AC3}",
+      "label": "Оригинал · Английский · 5.1 AC3 · вручную",
       "action": "interaction:commit:message:act:panel:audio:2004:2004001:12:c"
     }
   ]

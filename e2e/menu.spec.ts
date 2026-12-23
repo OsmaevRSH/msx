@@ -336,7 +336,7 @@ test("E-22: «Новинки» из меню — вкладка «Фильмы»
   expect((await answer(page, ids.list(encodeListKey({ src: "collections" })))).items.every((i: { titleFooter?: string }) => i.titleFooter === undefined)).toBe(true);
 });
 
-test("E-25: в конце меню один пункт «Настройки» (v1.16); «Для разработчика» — последней группой, «Системные настройки MSX» открывают настройки MSX, «Назад» — к «Настройкам»", async () => {
+test("E-25: в конце меню один пункт «Настройки» (v1.16); «Media Station X» — последней группой, «Системные настройки MSX» открывают настройки MSX, «Назад» — к «Настройкам»", async () => {
   // После E-22 фокус в меню на «Подборках»: вниз до «Настроек».
   const items = page.locator("#appMainMenuItems .app-main-menu-item");
   await expect(items.last()).toHaveText("Настройки");
@@ -348,13 +348,13 @@ test("E-25: в конце меню один пункт «Настройки» (v
   await answered(page, ids.settings(), m0);
   await expectContent(page, "Порядок и видимость пунктов меню");
   const s = await answer(page, ids.settings());
-  expect(s.items.filter((i: { headline?: string }) => i.headline !== undefined).at(-1).headline).toBe("Для разработчика");
+  expect(s.items.filter((i: { headline?: string }) => i.headline !== undefined).at(-1).headline).toBe("Media Station X");
 
   await page.keyboard.press("ArrowRight");
   await expect(selected(page)).toContainText("Порядок и видимость пунктов меню");
   await exec(page, "focus:s_probe");
   await expect(selected(page)).toContainText("Диагностика");
-  await page.keyboard.press("ArrowDown");
+  await exec(page, "focus:s_msx");
   await expect(selected(page)).toContainText("Системные настройки MSX");
   await page.keyboard.press("ArrowDown");
   await expect(selected(page), "вниз с последней строки — на месте").toContainText("Системные настройки MSX");

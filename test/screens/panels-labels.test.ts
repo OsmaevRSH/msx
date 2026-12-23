@@ -24,10 +24,10 @@ describe("panels-labels: voice-over rows (V-20)", () => {
     assert.equal(audioName(audio({ lang: "", index: 3 }), false), "Дорожка 3 · стерео");
   });
 
-  it("AC3 is marked; with «Разрешить AC3» off its rows are dimmed (msx-gray is the panel background)", () => {
+  it("AC3 is marked; with «Выбирать AC3 автоматически» off manual selection stays visible", () => {
     const ac3 = audio({ ...DUB, codec: "AC3", channels: 6 });
     assert.equal(audioName(ac3, true), "Дубляж · Студия Альфа · 5.1 AC3");
-    assert.equal(audioName(ac3, false), "{txt:msx-white-soft:Дубляж · Студия Альфа · 5.1 AC3}");
+    assert.equal(audioName(ac3, false), "Дубляж · Студия Альфа · 5.1 AC3 · вручную");
   });
 });
 

@@ -72,7 +72,7 @@ test("E-24: без входа «Настройки» пультом из мен�
   await expect(selected(page)).toContainText("Диагностика");
   await page.keyboard.press("Enter");
   await answered(page, ids.probe(), m1);
-  await expectContent(page, "Запустить проверки API");
+  await expectContent(page, "Расширенный тест");
   await expectContent(page, "Вход");
   expect(diag(page).probeRequests).toHaveLength(1);
   await page.keyboard.press("Backspace");

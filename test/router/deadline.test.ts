@@ -14,7 +14,7 @@ import { actions, errorCode, follow, pageItems } from "../contract/rig.ts";
 
 // V-40: данных экрана нет за 6 с — экран ошибки, а не спиннер до конца повторов §5.3 (5xx и `TypeError` — 9 с,
 // зависание после ответов KinoPub — до 15 с). Причина — последний отказ KinoPub за эти 6 с (QA-API-3): 429 — `KP-429`,
-// 5xx — `KP-5XX`; отказа не было — `KP-NET` «KinoPub не отвечает. Проверьте VPN». Исходный запрос не отменяется: поздний
+// 5xx — `KP-5XX`; отказа не было — `KP-NET` «KinoPub не отвечает. Проверьте подключение». Исходный запрос не отменяется: поздний
 // успех заменяет экран, если он ещё текущий; поздняя ошибка — тоже, если её код не `KP-NET` и не тот, что уже показан.
 
 const ID = FIX.MOVIE_SIMPLE;
@@ -23,10 +23,10 @@ const ITEM = ids.item(ID);
 const ITEM_PATH = `/v1/items/${ID}`;
 const AUDIO = ids.panel("audio", String(ID), String(MID), "c");
 const MOVIES = encodeListKey({ src: "catalog", type: "movie", sort: "-updated" });
-const SLOW = /^KinoPub не отвечает\. Проверьте VPN\{br\}Код: KP-NET$/;
+const SLOW = /^KinoPub не отвечает\. Проверьте подключение\{br\}Код: KP-NET$/;
 const TOO_MANY = /^Слишком много запросов к KinoPub\. Подождите минуту и нажмите «Повторить»\{br\}Код: KP-429$/;
 const DOWN = /^KinoPub не отвечает\{br\}Код: KP-5XX$/;
-const NO_LINK = /^Нет связи с KinoPub\. Проверьте VPN/;
+const NO_LINK = /^Нет связи с KinoPub\. Проверьте подключение/;
 /** Повторы 5xx и `TypeError` по §5.3: попытки в 0, 3 и 9 с. */
 const RETRIES_DONE_MS = 9000;
 const card = (n?: number): Partial<Scenario> => ({ rules: [{ path: `^${ITEM_PATH}$`, status: 502, ...(n === undefined ? {} : { times: n }) }] });

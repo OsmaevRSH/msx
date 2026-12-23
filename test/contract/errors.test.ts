@@ -90,7 +90,7 @@ describe("CC-13 end to end: errors without CORS and the network (contract)", () 
     b.mock.setScenario({ rules: [{ path: ".*", drop: true }] });
     const none = await screen(b, ids.list(MOVIES));
     assert.equal(errorCode(none), "KP-NET");
-    assert.match(pageItems(none)[0]?.text ?? "", /^Нет связи с KinoPub\. Проверьте VPN/);
+    assert.match(pageItems(none)[0]?.text ?? "", /^Нет связи с KinoPub\. Проверьте подключение/);
     assert.deepEqual(probes(b), [PROBE], "3 TypeErrors → one probe, it fails too → KP-NET");
 
     const cached = await screen(b, ids.list(SERIALS));
@@ -142,12 +142,12 @@ describe("CC-13 end to end: errors without CORS and the network (contract)", () 
     });
   }
 
-  it("QA-API-9: 403 on a card → KP-BAD «KinoPub отклонил запрос (403). Смените сервер VPN», one call, no retries", async () => {
+  it("QA-API-9: 403 on a card → KP-BAD «KinoPub отклонил запрос (403). Проверьте доступ к сервису», one call, no retries", async () => {
     const t = await make();
     t.mock.setScenario({ rules: [{ path: `^/v1/items/${FIX.MOVIE_SIMPLE}$`, status: 403 }] });
     const card = await screen(t, ids.item(FIX.MOVIE_SIMPLE));
     assert.equal(errorCode(card), "KP-BAD");
-    assert.match(pageItems(card)[0]?.text ?? "", /^KinoPub отклонил запрос \(403\)\. Смените сервер VPN\{br\}/);
+    assert.match(pageItems(card)[0]?.text ?? "", /^KinoPub отклонил запрос \(403\)\. Проверьте доступ к сервису\{br\}/);
     assert.equal(apiCalls(t, `/v1/items/${FIX.MOVIE_SIMPLE}`).length, 1);
   });
 
@@ -247,7 +247,7 @@ describe("CC-13 end to end: the API hangs (SNI block, VPN down; stage 33b)", () 
     const { s, ms } = await timed(t, ids.login());
     assert.equal(ms, NO_ANSWER_MS);
     assert.equal(errorCode(s), "KP-NET");
-    assert.match(pageItems(s)[0]?.text ?? "", /^Нет связи с KinoPub\. Проверьте VPN/);
+    assert.match(pageItems(s)[0]?.text ?? "", /^Нет связи с KinoPub\. Проверьте подключение/);
   });
 
   it("no cache: a list, a card, its season and bookmarks — each says KP-NET 6 s after its request; no no-cors probe", async () => {

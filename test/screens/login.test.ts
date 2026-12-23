@@ -64,8 +64,9 @@ describe("loginScreen (S2)", () => {
     );
     assert.equal(mockCodes(t).length, 1);
     assert.equal(codeOf(s), mockCodes(t)[0]);
+    assert.equal(s.pages?.[0]?.items.find(i => i.id === "login_code")?.layout, "0,1,7,2");
     assert.ok(texts(s).includes("{col:msx-white}1. Откройте на телефоне kino.watch/device{br}2. Введите код:"));
-    assert.ok(texts(s).includes(`{col:msx-white}Код действует до ${hhmm(FAKE_EPOCH + CODE_TTL_MS)}`));
+    assert.ok(texts(s).includes(`{col:msx-white}Код действует до ${hhmm(FAKE_EPOCH + CODE_TTL_MS)}{br}После ввода экран обновится сам`));
     assert.deepEqual(buttons(s), [
       { label: "Проверить сейчас", action: "interaction:commit:message:act:login:check" },
       { label: "Новый код", action: "interaction:commit:message:act:login:new" },
@@ -195,7 +196,7 @@ describe("loginScreen (S2)", () => {
     assert.equal(t.clock.perf() - t0, 6000);
     assert.equal(s.flag, "login");
     assert.equal(codeOf(s), undefined);
-    assert.ok(texts(s).includes("Нет связи с KinoPub. Проверьте VPN{br}Код: KP-NET"), JSON.stringify(texts(s)));
+    assert.ok(texts(s).includes("Нет связи с KinoPub. Проверьте подключение{br}Код: KP-NET"), JSON.stringify(texts(s)));
     assert.deepEqual(buttons(s)[0], { label: "Повторить", action: RETRY });
     assert.equal(codeGrants(t), 1);
   });

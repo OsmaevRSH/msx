@@ -36,7 +36,10 @@ const row = (s: MsxContentRoot, key: string): MsxContentItem => {
   assert.ok(found, `no row ${key}`);
   return found;
 };
-const ext = (s: MsxContentRoot, key: string): string | undefined => row(s, key).extensionLabel;
+const ext = (s: MsxContentRoot, key: string): string | undefined => {
+  const r = row(s, key);
+  return r.type === "space" ? r.text?.split(" · ").slice(1).join(" · ") : r.extensionLabel;
+};
 const labels = (s: MsxContentRoot): (string | undefined)[] => (s.items ?? []).map((i) => i.label);
 const act = (t: TestApp, name: string, ...args: (string | number)[]): Promise<void> =>
   t.run(onSettingsAct(t.ctx, name, args.map(String)));
@@ -55,8 +58,8 @@ describe("settingsScreen (S12)", () => {
     assert.equal(s.compress, undefined);
     // SET-10: без счётчика MSX «(N/21)» в заголовке.
     assert.deepEqual(s.template, { type: "control", layout: "0,0,12,1", enumerate: false });
-    const groups = (s.items ?? []).filter((i) => i.type === "space");
-    assert.deepEqual(groups.map((g) => g.headline), ["Меню и главная", "Воспроизведение", "Это устройство KinoPub", "Аккаунт", "Для опытных", "Для разработчика"]);
+    const groups = (s.items ?? []).filter((i) => i.type === "space" && i.headline !== undefined);
+    assert.deepEqual(groups.map((g) => g.headline), ["Меню и главная", "Сеть и сервер видео", "Воспроизведение", "Это устройство KinoPub", "Аккаунт", "Для опытных", "Media Station X"]);
     // V-33: заголовок в нижней половине своей строки — вплотную к группе, без пустой полосы под ним.
     for (const g of groups) assert.deepEqual([g.layout, g.offset], ["0,0,12,1", "0,0.5,0,-0.5"]);
   });
@@ -66,24 +69,25 @@ describe("settingsScreen (S12)", () => {
     const s = await screen(t);
     const byGroup: string[][] = [];
     for (const i of s.items ?? []) {
-      if (i.type === "space") byGroup.push([]);
+      if (i.headline !== undefined) byGroup.push([]);
       else byGroup.at(-1)?.push(String(i.id).slice(2));
     }
     assert.deepEqual(byGroup, [
       ["menu", "home"],
-      ["quality", "audioLang", "audioType", "authors", "subs", "seek", "cdn"],
+      ["cdn", "loc", "probe"],
+      ["quality", "audioLang", "audioType", "authors", "subs", "seek"],
       ["uhd", "device"],
       ["account", "logout"],
-      ["mode", "loc", "ac3", "hevc", "bufferInit", "bufferResume", "posterSize", "cardBackgrounds"],
-      ["probe", "msx"],
+      ["mode", "ac3", "hevc", "bufferInit", "bufferResume", "posterSize", "cardBackgrounds"],
+      ["msx"],
     ]);
     assert.deepEqual(labels(s).filter((l) => l !== undefined), [
       "Порядок и видимость пунктов меню", "Порядок и видимость секций главной",
+      "Скорость серверов KinoPub", "CDN-сервер", "Диагностика",
       "Максимальное качество", "Язык озвучки", "Тип озвучки", "Любимые студии", "Субтитры по умолчанию", "Шаг перемотки",
-      "Скорость серверов KinoPub",
-      "4K", "Название", "Подписка", "Выйти из KinoPub",
-      "Способ воспроизведения", "CDN-сервер", "Разрешить AC3", "HEVC", "Буфер старта", "Буфер продолжения", "Размер постеров", "Фоны карточек",
-      "Диагностика", "Системные настройки MSX",
+      "4K", "Выйти из KinoPub",
+      "Способ воспроизведения", "Выбирать AC3 автоматически", "HEVC", "Буфер старта", "Буфер продолжения", "Размер постеров", "Фоны карточек",
+      "Системные настройки MSX",
     ]);
   });
 
@@ -101,19 +105,20 @@ describe("settingsScreen (S12)", () => {
     for (const [k, v] of Object.entries(want)) assert.equal(ext(s, k), v, k);
   });
 
-  it("rows open their panels; CDN — the S10 location panel; «Диагностика» — the probe; the device name and the subscription are display only (SET-12: readable, focusable)", async () => {
+  it("rows open their panels; CDN — the S10 location panel; «Диагностика» — the probe; the device name and the subscription are display only without focus", async () => {
     const t = await make();
     const s = await screen(t);
     assert.equal(row(s, "quality").action, panelAction(P, ids.panel("setting", "quality")));
     assert.equal(row(s, "logout").action, panelAction(P, ids.panel("setting", "account")));
     assert.equal(row(s, "menu").action, panelAction(P, ids.panel("menu")));
     assert.equal(row(s, "home").action, panelAction(P, ids.panel("home")));
-    // SET-12: выключенная строка — тёмно-серый текст, срок подписки не читается с дивана; строка в фокусе, без действия.
+    assert.equal(row(s, "account").type, "space");
+    assert.equal(row(s, "device").type, "space");
     assert.equal(row(s, "account").enable, undefined);
     assert.equal(row(s, "account").action, undefined);
     assert.equal(row(s, "loc").action, panelAction(P, ids.panel("loc")));
     assert.equal(row(s, "probe").action, contentAction(P, ids.probe()));
-    // v1.20: тест скорости CDN — экран probe.js (§16.7), строка — последняя в «Воспроизведении».
+    // Сервер, измерение скорости и диагностика доступны в одной группе.
     assert.equal(row(s, "cdn").action, contentAction(P, ids.probe("cdn")));
     assert.equal(row(s, "cdn").extensionLabel, "");
     assert.equal(row(s, "msx").action, "settings");
@@ -141,7 +146,7 @@ describe("settingsScreen (S12)", () => {
     assert.equal(ext(s, "ac3"), "Вкл");
   });
 
-  it("SET-13: «Разрешить AC3» offers «Вкл» and «Выкл», like HEVC, 4K and card backgrounds", async () => {
+  it("SET-13: «Выбирать AC3 автоматически» offers «Вкл» and «Выкл», like HEVC, 4K and card backgrounds", async () => {
     const t = await make();
     const p = await panel(t, "ac3");
     assert.deepEqual(p.items?.map((i) => i.label?.replace(CHECK, "")), ["Вкл", "Выкл"]);
@@ -184,8 +189,9 @@ describe("settingsScreen: «Для разработчика» (v1.16)", () => {
     const t = await make();
     const s = await screen(t);
     const groups = (s.items ?? []).filter((i) => i.type === "space" && i.headline !== undefined);
-    assert.equal(groups.at(-1)?.headline, "Для разработчика");
-    assert.deepEqual(devRows(s).map(({ id, label, action }) => ({ id, label, action })), DEV);
+    assert.equal(groups.at(-1)?.headline, "Media Station X");
+    assert.deepEqual(s.items?.filter(i => i.id === "s_probe" || i.id === "s_msx").map(({ id, label, action }) => ({ id, label, action })), DEV);
+    assert.deepEqual(s.items?.filter(i => i.action).slice(0, 5).map(i => i.id), ["s_menu", "s_home", "s_cdn", "s_loc", "s_probe"]);
     assert.deepEqual(answerIssues(ids.settings(), s), []);
   });
 

@@ -62,11 +62,11 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
     assert.equal(root.flag, "probe");
     assert.equal(root.cache, false);
     assert.equal(root.pages?.length, 1);
-    assert.deepEqual(checkRows(root), ["CDG-01", "CDG-02", "CDG-09", "CDG-10", "CDG-13"]);
+    assert.deepEqual(checkRows(root), ["CDG-13", "CDG-01", "CDG-02", "CDG-09", "CDG-10"]);
     assert.equal(byLabel(root, "Вход")?.action, contentAction(P, ids.login()));
     assert.ok(!actions(root).some((a) => a.startsWith("video:resolve:")));
     assert.equal(byLabel(root, "Выйти из KinoPub"), undefined);
-    for (const l of ["Запустить проверки API", "Записать маркер хранилища", "Отчёт", "Отчёт в консоль", "Переключатели развилок"]) {
+    for (const l of ["Расширенный тест", "Записать маркер хранилища", "Отчёт", "В консоль", "Переключатели развилок"]) {
       assert.ok(labels(root).includes(l), l);
     }
     assert.equal(t.mock.calls().length, 0);
@@ -88,13 +88,13 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
   it("offers a separate public button to check the trusted API addresses", async () => {
     const t = await make();
     const root = await probe(t);
-    assert.equal(byLabel(root, "Проверить адреса API")?.action, chain(["info:Проверка адресов API запущена", act("run", "CDG-13")]));
+    assert.equal(byLabel(root, "Связь с KinoPub")?.action, chain(["info:Проверка адресов API запущена", act("run", "CDG-13")]));
   });
 
   it("with login: 12 rows, tiles of the test title, grid, report, console, dev and logout", async () => {
     const t = await make({ loggedIn: true });
     const root = await probe(t);
-    assert.deepEqual(checkRows(root), [...CHECK_IDS]);
+    assert.deepEqual(checkRows(root).sort(), [...CHECK_IDS].sort());
     const tt = await t.run(pickTestTitle(t.ctx)) as TestTitle;
     const play = (v: string, u = tt.s1e1): string => resolveAction(P, ids.probePlay(v, tt.id, u.mid, u.s, u.e));
     assert.match(byLabel(root, "Видео: озвучка 1")?.action ?? "", new RegExp(`^video:resolve:request:interaction:play:probe:a1:${tt.id}:\\d+:1:1@`));
@@ -106,7 +106,7 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
     assert.equal(byLabel(root, "Автопереход серии")?.action, play("autonext", tt.s1Last));
     assert.equal(byLabel(root, "Прокрутка 150 плиток")?.action, chain([act("grid"), contentAction(P, GRID)]));
     assert.equal(byLabel(root, "Отчёт")?.action, contentAction(P, ids.probe("report:1")));
-    assert.equal(byLabel(root, "Отчёт в консоль")?.action, act("console"));
+    assert.equal(byLabel(root, "В консоль")?.action, act("console"));
     // SET-13: не «Для разработчика» — так называется группа «Настроек», где этих переключателей нет.
     assert.equal(byLabel(root, "Переключатели развилок")?.action, contentAction(P, ids.dev()));
     // V-34: выход — через панель «Аккаунт» с подтверждением, а не сразу.
@@ -118,16 +118,16 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
   });
 
   // V-37: главная кнопка наверху и в фокусе, результаты проверок API — сразу под ней, строки CDG по две в ряд.
-  it("actions on top with the focus on «Запустить проверки API»; CDG rows two per row right below; a 12×6 grid", async () => {
+  it("actions on top with the focus on «Связь с KinoPub»; CDG rows two per row right below; a 12×6 grid", async () => {
     for (const loggedIn of [false, true]) {
       const t = await make({ loggedIn });
       const root = await probe(t);
       const first = root.pages?.[0]?.items ?? [];
-      assert.deepEqual(first.slice(0, 4).map((i) => [i.id, i.layout]), [["b_runApi", "0,0,4,1"], ["b_apiRoutes", "4,0,4,1"], ["b_report", "8,0,2,1"], ["b_console", "10,0,2,1"]]);
-      assert.deepEqual(all(root).filter((i) => i.focus === true).map((i) => i.id), ["b_runApi"]);
-      assert.deepEqual([byId(root, "c_CDG-01")?.layout, byId(root, "c_CDG-02")?.layout], ["0,1,6,1", "6,1,6,1"]);
+      assert.deepEqual(first.slice(0, 4).map((i) => [i.id, i.layout]), [["b_apiRoutes", "0,0,4,1"], ["b_runApi", "4,0,4,1"], ["b_report", "8,0,2,1"], ["b_console", "10,0,2,1"]]);
+      assert.deepEqual(all(root).filter((i) => i.focus === true).map((i) => i.id), ["b_apiRoutes"]);
+      assert.deepEqual([byId(root, "c_CDG-01")?.layout, byId(root, "c_CDG-02")?.layout], loggedIn ? ["6,2,6,1", "0,3,6,1"] : ["6,1,6,1", "0,2,6,1"]);
       // «Прокрутка 150 плиток» не влезает в 3 колонки: второй ряд плиток — по 4.
-      if (loggedIn) assert.deepEqual(["p_props", "p_grid"].map((id) => byId(root, id)?.layout), ["9,3,3,1", "8,4,4,1"]);
+      if (loggedIn) assert.deepEqual(["p_props", "p_grid"].map((id) => byId(root, id)?.layout), ["9,1,3,1", "8,2,4,1"]);
       for (const [n, page] of (root.pages ?? []).entries()) {
         const taken = new Set<string>();
         for (const i of page.items) {
@@ -163,6 +163,8 @@ describe("onProbeAct", () => {
     t.host.clearActions();
     t.app.handleData({ message: msgs.act("probe", "runApi") });
     await until(t, () => t.host.actions.some((a) => a.action === "reload:content"), "reload:content");
+    await until(t, () => t.ctx.probe!.completed === undefined, "batch complete");
+    assert.ok(t.host.actions.filter(a => a.action === "reload:content").length >= 2);
     assert.deepEqual(t.ctx.probe!.results().map((r) => r.id), [...API_CHECKS]);
     for (const r of t.ctx.probe!.results()) assert.equal(r.ok, true, `${r.id}: ${r.summary}`);
     assert.equal(t.ctx.probe!.results().find((r) => r.id === "CDG-13")?.ok, true);

@@ -39,7 +39,7 @@ const T = {
   kp: "КП",
   imdb: "IMDb",
   trailer: "Трейлер",
-  inList: "✓ В списке",
+  inList: "✓ В «Я смотрю»",
   toList: "★ Буду смотреть",
   director: "Режиссёр",
   cast: "В ролях",
@@ -283,13 +283,13 @@ function prefButtons(ctx: AppContext, item: ItemDetail, unit: MediaUnit, mid: nu
 function cardOptions(ctx: AppContext, item: ItemDetail, m: CardModel): MsxContentRoot {
   const rows: OptionRow[] = [];
   if (m.film !== undefined) rows.push(watchedRow(m.film.ref, m.film.status, true));
+  rows.push({ label: T.mode, action: panelAction(ctx.P, ids.panel("mode", item.id)) });
+  rows.push({ label: T.refresh, action: commitMsg(msgs.act("item", "refresh", item.id)) });
   // v1.19: тайтлы режиссёра и актёров — поиск `field=director|cast` по одному имени (HC `video.md`).
   const person = (field: "cast" | "director", label: string, n: string): OptionRow => ({
     label: `{ico:search} ${label}: ${n}`, action: contentAction(ctx.P, ids.person(field, n)),
   });
   rows.push(...(item.director ?? []).map((n) => person("director", T.director, n)), ...(item.cast ?? []).slice(0, MAX_CAST).map((n) => person("cast", T.cast, n)));
-  rows.push({ label: T.mode, action: panelAction(ctx.P, ids.panel("mode", item.id)) });
-  rows.push({ label: T.refresh, action: commitMsg(msgs.act("item", "refresh", item.id)) });
   return optionsRoot(rows, ruTitle(item.title));
 }
 

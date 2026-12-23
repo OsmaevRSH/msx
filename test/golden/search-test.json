@@ -6,6 +6,21 @@
   "reuse": false,
   "preload": "next",
   "headline": "Поиск",
+  "options": {
+    "headline": "Поиск",
+    "template": {
+      "type": "control",
+      "layout": "0,0,8,1"
+    },
+    "items": [
+      {
+        "icon": "search",
+        "label": "К подсказкам",
+        "key": "green",
+        "action": "[cleanup|focus:s0]"
+      }
+    ]
+  },
   "extension": "{ico:search} «тест» · 505 результатов",
   "header": {
     "template": {
@@ -331,6 +346,11 @@
         "icon": "movie",
         "label": "{txt:msx-white-soft:1994} Тестовый фильм 1005",
         "action": "content:request:interaction:item:1005@https://example.github.io/msx/app/index.html"
+      },
+      {
+        "type": "space",
+        "layout": "0,6,11,1",
+        "text": "{ico:msx-green:stop} К подсказкам"
       },
       {
         "layout": "0,0,1,1",

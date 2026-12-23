@@ -179,7 +179,7 @@ describe("keyboardPage (S7, spec §3.4)", () => {
     assert.equal(row({ query: " ", status: "short" }), "{ico:search}  _ | Наберите название");
     assert.equal(row({ query: "мат", status: "empty" }), "{ico:search} мат_ | Ничего не найдено");
     assert.equal(row({ query: "фи", status: "ready", items: [], totalPages: 6 }), "{ico:search} фи_ | Найдено: 0");
-    assert.equal(row({ query: "фи", status: "error", error: "KP-NET" }), "{ico:search} фи_ | Нет связи с KinoPub. Проверьте VPN (KP-NET)");
+    assert.equal(row({ query: "фи", status: "error", error: "KP-NET" }), "{ico:search} фи_ | Нет связи с KinoPub. Проверьте подключение (KP-NET)");
   });
 
   it("«Найдено» takes the API total when the screen knows it", async () => {

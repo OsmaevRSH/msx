@@ -151,7 +151,7 @@ describe("bundle app.js in an MSX-like sandbox", () => {
 });
 
 /** Строки, которые есть только в модулях пробника (src/probe/*, кроме замеров запуска в lazy.ts). */
-const PROBE_MARKERS = ["Запустить проверки API", "KPREPORT", "Back-снимок", "Сбросить все", "toggle отвечает watched", "probeq."];
+const PROBE_MARKERS = ["Расширенный тест", "KPREPORT", "Back-снимок", "Сбросить все", "toggle отвечает watched", "probeq."];
 
 async function started(): Promise<Sandbox> {
   const s = run(true);

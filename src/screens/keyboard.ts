@@ -133,10 +133,17 @@ function column(ctx: AppContext, s: SearchView): MsxContentItem[] {
   if (hints.length > 0) {
     return hints.map((it, n) => row(n, { icon: KIND_ICONS[it.type] ?? "movie", label: hintLabel(it), action: contentAction(ctx.P, ids.item(it.id)) }));
   }
-  if (s.status === "empty" || s.status === "error" || s.status === "suggestError" || s.status === "noSuggestions") {
+  if (searchJump(s)?.id === "kp_suggest") {
     return [row(0, { id: "kp_suggest", icon: "search", label: "Резервный поиск", action: commitMsg(msgs.searchControl("suggest")) })];
   }
   return recentShown(ctx, s).map((q, n) => row(n, { icon: "history", label: q, action: commitMsg(msgs.searchRecent(n)) }));
+}
+
+/** Переход меняет только фокус. Запрос к публичному сервису требует отдельного OK. */
+export function searchJump(s: SearchView): { id: string; label: string } | undefined {
+  if (s.hints?.length) return { id: "s0", label: "К подсказкам" };
+  if (["empty", "error", "suggestError", "noSuggestions"].includes(s.status)) return { id: "kp_suggest", label: "К резервному поиску" };
+  return undefined;
 }
 
 /**
@@ -160,6 +167,8 @@ export function keyboardPage(ctx: AppContext, s: SearchView): MsxContentPage {
   const col = column(ctx, s);
   const last = FIRST_LETTER_ROW + col.length - 1;
   items.push(...controls, ...col);
+  const jump = searchJump(s);
+  if (jump) items.push({ type: "space", layout: "0,6,11,1", text: `{ico:msx-green:stop} ${jump.label}` });
   if (col.length > 0 && recentShown(ctx, s).length > 0) items.push({ type: "space", layout: `${COL_X},${last + 1},${COL_W},1`, text: T.forget });
   // Стражи — после клавиш и колонки: номера клавиш (по ним MSX держит фокус после перерисовки) не зависят от стражей,
   // фокус при открытии — на первой букве, а в ячейке 0,0 MSX регистрирует последний элемент (поле не фокусируется).

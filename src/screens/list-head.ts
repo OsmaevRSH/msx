@@ -201,7 +201,8 @@ export interface ListHead { genre?: string; filters?: string[]; total?: number; 
  */
 export function listExtension(k: ListKey, h: ListHead): string | undefined {
   const parts: string[] = [...(h.filters ?? [])];
-  if (sorted(k) && parts.length === 0) parts.push(sortOf(k)?.title ?? "");
+  if (k.src === "catalog") parts.unshift("Фильтры");
+  else if (sorted(k) && parts.length === 0) parts.push(sortOf(k)?.title ?? "");
   const genre = isShelf(k.src) ? TYPE_TITLES[k.type ?? ""] : genreOf(k, h.genre);
   if (genre !== undefined) parts.push(genre);
   // У «Похожих» одна порция без настоящей `pagination`, а в «Истории» `total_items` считает просмотры серий, а не тайтлы.

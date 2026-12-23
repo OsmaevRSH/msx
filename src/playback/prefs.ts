@@ -1,6 +1,6 @@
 import type { Audio } from "../api/models.ts";
 import type { KvStore } from "../bridge/storage.ts";
-import { audioKey } from "./select.ts";
+import { audioKey, audioFormat } from "./select.ts";
 
 export type StreamMode = "hls1" | "hls2";
 
@@ -15,6 +15,7 @@ export interface Prefs {
   subsLang: "off" | "rus" | "eng";
   loc?: string;
   titleAudio: Record<string, string>;
+  titleFormat?: Record<string, string>;
   titleQuality: Record<string, number>;
   titleSubs: Record<string, string>;
   titleMode: Record<string, StreamMode>;
@@ -98,6 +99,7 @@ const NORM: { [K in keyof Prefs]-?: Norm } = {
   subsLang: oneOf(["off", "rus", "eng"]),
   loc: optional(nonEmpty),
   titleAudio: record(nonEmpty),
+  titleFormat: optional(record(nonEmpty)),
   titleQuality: record(oneOf(QUALITIES)),
   titleSubs: record(nonEmpty),
   titleMode: record(oneOf(MODES)),
@@ -151,7 +153,7 @@ export class PrefsStore {
     if (!isPosInt(itemId)) return;
     const p = this.get();
     p.titleAudio[String(itemId)] = audioKey(a);
-    const patch: Partial<Prefs> = { titleAudio: p.titleAudio };
+    const patch: Partial<Prefs> = { titleAudio: p.titleAudio, titleFormat: { ...p.titleFormat, [itemId]: audioFormat(a) } };
     if (isPosInt(a.authorId)) {
       const id = a.authorId;
       patch.audioAuthors = [id, ...p.audioAuthors.filter((x) => x !== id)].slice(0, MAX_AUTHORS);

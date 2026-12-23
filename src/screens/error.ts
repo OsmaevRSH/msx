@@ -8,7 +8,7 @@ import { decodeListKey, ids, isPanelId, parseDataId } from "../router/ids.ts";
 // Экран ошибки S14 (Plan B §8.3 S14, спец. §12): причина простыми словами и код KP-*.
 
 const TEXTS: Readonly<Record<KpErrorCode, string>> = {
-  "KP-NET": "Нет связи с KinoPub. Проверьте VPN",
+  "KP-NET": "Нет связи с KinoPub. Проверьте подключение",
   "KP-429": "Слишком много запросов к KinoPub. Подождите минуту и нажмите «Повторить»",
   "KP-5XX": "KinoPub не отвечает",
   "KP-404": "Тайтл недоступен или удалён из каталога",
@@ -28,9 +28,9 @@ const T = {
   search: "Поиск",
   placeholder: "Раздел в разработке",
   /** V-40: за срок экрана не пришло ничего — причина неизвестна (5xx, `TypeError`, зависание). */
-  slow: "KinoPub не отвечает. Проверьте VPN",
+  slow: "KinoPub не отвечает. Проверьте подключение",
   /** QA-API-9: 403 — проверка бота Cloudflare или запрет выхода VPN; HTML со статусом ошибки — страница прокси. */
-  forbidden: "KinoPub отклонил запрос (403). Смените сервер VPN",
+  forbidden: "KinoPub отклонил запрос (403). Проверьте доступ к сервису",
   page: "KinoPub ответил страницей ошибки — возможно, мешает VPN или прокси",
   /** QA-API-10, QA-NAV-7: `KP-404` папки и подборки — не тайтл. */
   folder: "Папка не найдена — возможно, её удалили",
@@ -116,7 +116,7 @@ export const errorCodeOf = (v: unknown): KpErrorCode | undefined => (typeof v ==
 
 /**
  * V-40: данных экрана нет за срок (спец. §12) — S14 с причиной `code` (QA-API-3: KinoPub отказал за срок — 429 или
- * 5xx), а без неё `KP-NET` «KinoPub не отвечает. Проверьте VPN». `flag` — для `replace:` поздним ответом: MSX заменит
+ * 5xx), а без неё `KP-NET` «KinoPub не отвечает. Проверьте подключение». `flag` — для `replace:` поздним ответом: MSX заменит
  * только этот экран.
  */
 export function slowScreen(ctx: AppContext, dataId: string, flag: string, code?: KpErrorCode): MsxContentRoot {

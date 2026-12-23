@@ -533,7 +533,7 @@ describe("homeScreen: KinoPub hangs (stage 33b)", () => {
     assert.deepEqual(actions(t), [REPLACE]);
     assert.equal(t.clock.perf() - p0, NO_ANSWER_MS);
     const second = await open(t);
-    assert.match(JSON.stringify(second), /Нет связи с KinoPub\. Проверьте VPN\{br\}Код: KP-NET"/);
+    assert.match(JSON.stringify(second), /Нет связи с KinoPub\. Проверьте подключение\{br\}Код: KP-NET"/);
   });
 
   it("L2 from two hours ago: all shelves at once; the failed background refresh leaves them on the screen", async () => {

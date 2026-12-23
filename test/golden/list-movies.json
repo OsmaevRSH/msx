@@ -5,7 +5,7 @@
   "reuse": false,
   "preload": "next",
   "headline": "Фильмы · Обновлённые",
-  "extension": "{ico:msx-red:stop} Обновлённые · 203 фильма",
+  "extension": "{ico:msx-red:stop} Фильтры · 203 фильма",
   "options": {
     "headline": "Сортировка и фильтры",
     "template": {

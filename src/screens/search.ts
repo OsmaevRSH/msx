@@ -3,12 +3,12 @@ import type { AppContext } from "../app/context.ts";
 import type { ItemSummary, Page } from "../api/models.ts";
 import { toKpError } from "../core/errors.ts";
 import { fmtCount } from "../core/format.ts";
-import { chain, commitMsg } from "../msx/actions.ts";
+import { chain, commitMsg, focusAction } from "../msx/actions.ts";
 import { gridEdges } from "../msx/edges.ts";
 import type { MsxContentRoot } from "../msx/types.ts";
 import { ids, msgs } from "../router/ids.ts";
 import type { Msg, SearchControl } from "../router/ids.ts";
-import { KEY_CHARS, keyboardPage, recentShown } from "./keyboard.ts";
+import { KEY_CHARS, keyboardPage, recentShown, searchJump } from "./keyboard.ts";
 import type { SearchView } from "./keyboard.ts";
 import { MAX_BYTES, WINDOW, bytes } from "./list.ts";
 import { controlOptions } from "./list-head.ts";
@@ -48,6 +48,12 @@ const norm = (q: string): string => q.trim();
 export async function searchScreen(ctx: AppContext): Promise<MsxContentRoot> {
   const s: SearchEntry = ctx.state.search;
   const root: MsxContentRoot = { type: "list", compress: true, flag: FLAG, cache: false, reuse: false, ...gridPreload(ctx), headline: T.headline };
+  const jump = searchJump(s);
+  if (jump) {
+    root.options = controlOptions(T.headline, [{
+      icon: "search", label: jump.label, key: "green", action: chain(["cleanup", focusAction(jump.id)]),
+    }]);
+  }
   // `header` — страница над шаблонными элементами; без результатов клавиатура — единственная страница.
   if (s.items.length === 0) {
     root.pages = [keyboardPage(ctx, s)];

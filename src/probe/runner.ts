@@ -38,9 +38,27 @@ export class ProbeRunner {
     return p;
   }
 
-  async runApi(): Promise<CheckResult[]> {
+  private batch?: Promise<CheckResult[]>;
+  completed?: number;
+
+  runApi(onProgress?: () => void): Promise<CheckResult[]> {
+    if (!this.batch) {
+      this.batch = this.runBatch(onProgress).finally(() => {
+        this.completed = undefined;
+        this.batch = undefined;
+      });
+    }
+    return this.batch;
+  }
+
+  private async runBatch(onProgress?: () => void): Promise<CheckResult[]> {
     const out: CheckResult[] = [];
-    for (const id of API_CHECKS) out.push(await this.run(id));
+    this.completed = 0;
+    for (const id of API_CHECKS) {
+      out.push(await this.run(id));
+      this.completed = out.length;
+      if (out.length < API_CHECKS.length && out.length % 2 === 0) onProgress?.();
+    }
     return out;
   }
 

@@ -45,7 +45,7 @@ const rowsOf = (s: MsxContentRoot): number =>
   lines(s).reduce((n, l, i, all) => n + Math.max(1, Math.ceil(l.length / (i === all.length - 1 ? CPL : LINE))), 0);
 
 describe("card v1.19: secondary row — trailer and «Буду смотреть»", () => {
-  it("serial in the list: «Трейлер» and «✓ В списке» above «▶»; the text takes three rows", async () => {
+  it("serial in the list: «Трейлер» and «✓ В «Я смотрю»» above «▶»; the text takes three rows", async () => {
     const t = await make();
     const s = await open(t, BIG);
     const tr = el(s, "b_trailer");
@@ -54,7 +54,7 @@ describe("card v1.19: secondary row — trailer and «Буду смотреть�
     assert.equal(tr?.action, resolveAction(P, "play:2001:trailer"));
     const wl = el(s, "b_wl");
     assert.equal(wl?.layout, "5,3,3,1");
-    assert.equal(wl?.label, "✓ В списке");
+    assert.equal(wl?.label, "✓ В «Я смотрю»");
     assert.equal(wl?.action, commitMsg(msgs.act("item", "wl", BIG, 0)));
     assert.equal(about(s).layout, "3,0,9,3");
     assert.equal(el(s, "b_main")?.focus, true);
@@ -127,7 +127,7 @@ describe("card v1.19: facts in the middle", () => {
 });
 
 describe("card v1.19: options — search by director and cast", () => {
-  it("director rows, then up to 6 cast rows → the person list; playback and refresh stay last", async () => {
+  it("director rows, then up to 6 cast rows → the person list; playback and refresh come first", async () => {
     const t = await make();
     const s = await open(t, BIG);
     const big = findItem(BIG)!;
@@ -138,7 +138,7 @@ describe("card v1.19: options — search by director and cast", () => {
     ]);
     assert.equal(people[0]?.action, contentAction(P, ids.person("director", directorOf(big)[0]!)));
     assert.equal(people[1]?.action, contentAction(P, ids.person("cast", castOf(big)[0]!)));
-    assert.deepEqual(rows.slice(-2).map((r) => r.label), ["Способ воспроизведения", "Обновить"]);
+    assert.deepEqual(rows.slice(0, 2).map((r) => r.label), ["Способ воспроизведения", "Обновить"]);
   });
 
   it("the card hints at the options: «■ Ещё» in extension", async () => {
@@ -190,7 +190,7 @@ describe("act:item:wl — «Буду смотреть» (CM-01)", () => {
   it("re-reads the card, toggles once; the answer of the switch decides; serials stale; the current card is redrawn", async () => {
     const t = await make();
     const before = await open(t, BIG);
-    assert.equal(el(before, "b_wl")?.label, "✓ В списке");
+    assert.equal(el(before, "b_wl")?.label, "✓ В «Я смотрю»");
     await t.run(t.ctx.repo.serials({ subscribed: true }));
     const n0 = t.mock.calls().length;
     await t.run(onItemAct(t.ctx, "wl", [String(BIG), "0"]));
@@ -210,7 +210,7 @@ describe("act:item:wl — «Буду смотреть» (CM-01)", () => {
     assert.equal(el(await open(t, BIG), "b_wl")?.label, "★ Буду смотреть");
     await t.clock.advance(1000);
     await t.run(t.ctx.repo.item(BIG, { freshWithinMs: 0, waitMs: 3000 }));
-    assert.equal(el(await open(t, BIG), "b_wl")?.label, "✓ В списке");
+    assert.equal(el(await open(t, BIG), "b_wl")?.label, "✓ В «Я смотрю»");
   });
 
   it("QA-PLAY-1: a second OK before the answer is not a second switch: «Уже выполняется», the serial is removed", async () => {
@@ -252,7 +252,7 @@ describe("act:item:wl — «Буду смотреть» (CM-01)", () => {
     assert.equal(calls(t, "/v1/watching/togglewatchlist"), 2);
     assert.equal(t.mock.state.watchlist.get(BIG), undefined);
     assert.deepEqual(acts(t), ["info:Убираю…", `info:${errorText(new KpError("KP-NET", "x")).text}`]);
-    assert.equal(el(await open(t, BIG), "b_wl")?.label, "✓ В списке");
+    assert.equal(el(await open(t, BIG), "b_wl")?.label, "✓ В «Я смотрю»");
   });
 
   it("API-11: 429 on the switch — no second round, the 429 text", async () => {

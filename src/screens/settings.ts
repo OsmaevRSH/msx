@@ -17,8 +17,7 @@ import { MODE_NAMES, countryName } from "./panels-labels.ts";
 
 // S12 (спец. §11; Plan B S12): строка — текущее значение в `extensionLabel`, выбор — панелью `panel:setting:<ключ>`.
 // 4K и HEVC — настройки своего устройства KinoPub у каждого ТВ (CD-04, Plan B §6.2.1): POST формой и сверка чтением.
-// v1.16: последняя группа «Для разработчика» — «Диагностика» и системные настройки MSX (из меню они ушли); без входа
-// экран — только она, без запросов к API.
+// Гостю доступны диагностика и настройки MSX без запросов к API.
 
 const TAG = "settings";
 const WAIT_MS = 3000;
@@ -74,7 +73,7 @@ const DEFS: Record<string, Def> = {
     label: "Тип озвучки", field: "audioType",
     opts: refs("Любой", async (ctx) => (await ctx.repo.voiceoverTypes()).value.map((x) => opt(x.id, x.title))),
   },
-  ac3: { label: "Разрешить AC3", field: "allowAc3", opts: ON_OFF_BOOL },
+  ac3: { label: "Выбирать AC3 автоматически", field: "allowAc3", opts: ON_OFF_BOOL },
   subs: { label: "Субтитры по умолчанию", field: "subsLang", opts: [opt("off", "Выключены"), ...langs(["rus", "eng"], 1)] },
   hevc: { label: "HEVC", dev: "supportHevc", opts: ON_OFF },
   uhd: { label: "4K", dev: "support4k", opts: ON_OFF },
@@ -92,16 +91,17 @@ type Group = [string, ...string[]];
 /** v1.16: «Диагностика» (пробник, `probe.js` грузится по её открытию) и системные настройки MSX — и без входа. */
 const DEV: Group = [T.dev, "probe", "msx"];
 /**
- * V-33: способ воспроизведения, CDN, AC3 и HEVC — технические, они в «Для опытных». Порядок и видимость пунктов меню и
+ * V-33: способ воспроизведения, AC3 и HEVC — технические, они в «Для опытных». Порядок и видимость пунктов меню и
  * секций главной — первыми (отзыв с ТВ v1.13: в группе «Меню» после аккаунта настройку не нашли).
  */
 const GROUPS: Group[] = [
   ["Меню и главная", "menu", "home"],
-  [T.play, "quality", "audioLang", "audioType", "authors", "subs", "seek", "cdn"],
+  ["Сеть и сервер видео", "cdn", "loc", "probe"],
+  [T.play, "quality", "audioLang", "audioType", "authors", "subs", "seek"],
   [T.device, "uhd", "device"],
   [T.account, "account", "logout"],
-  [T.expert, "mode", "loc", "ac3", "hevc", "bufferInit", "bufferResume", "posterSize", "cardBackgrounds"],
-  DEV,
+  [T.expert, "mode", "ac3", "hevc", "bufferInit", "bufferResume", "posterSize", "cardBackgrounds"],
+  ["Media Station X", "msx"],
 ];
 
 const defOf = (key: string): Def | undefined => (Object.prototype.hasOwnProperty.call(DEFS, key) ? DEFS[key] : undefined);
@@ -134,10 +134,13 @@ export async function settingsScreen(ctx: AppContext): Promise<MsxContentRoot> {
   const p = ctx.prefs.get();
   const s = user?.value.subscription;
   const items: MsxContentItem[] = [];
-  // SET-12: строки без действия («Название», «Подписка») не выключены — выключенные MSX рисует тёмно-серыми, их не
-  // прочитать с дивана; фокус на них встаёт, OK ничего не делает (как у «Загружаю главную…»).
+  // Информация читается без фокуса. На обычной строке без action MSX показывает «Действие недоступно».
   const add = (key: string, label: string, ext: string, action?: string): void => {
-    items.push({ id: `s_${key}`, label, extensionLabel: ext, action });
+    if (action === undefined) {
+      items.push({ id: `s_${key}`, type: "space", layout: "0,0,12,1", text: `{col:msx-white}${label} · ${ext.replace(/[{}]/g, "")}` });
+    } else {
+      items.push({ id: `s_${key}`, label, extensionLabel: ext, action });
+    }
   };
   for (const [head, ...rows] of guest ? [DEV] : GROUPS) {
     items.push({ type: "space", layout: "0,0,12,1", offset: GROUP_OFFSET, headline: head });

@@ -120,14 +120,14 @@ test("«Настройки» → «Диагностика» лениво гру�
   expect(diag(page).probeRequests, "до «Диагностики» probe.js не загружен").toEqual([]);
   // v1.16: «Диагностики» в меню нет — строка группы «Для разработчика» в конце «Настроек».
   await exec(page, contentAction(P, ids.settings()));
-  await expectContent(page, "Для разработчика");
+  await expectContent(page, "Сеть и сервер видео");
   expect(diag(page).probeRequests, "«Настройки» probe.js не грузят").toEqual([]);
   await press(page, "s_probe", "Диагностика");
-  await expectContent(page, "Запустить проверки API");
+  await expectContent(page, "Расширенный тест");
   expect(diag(page).probeRequests).toHaveLength(1);
   expect(diag(page).probeRequests[0]).toMatch(/\/app\/probe\.js\?v=[0-9a-f]{10}$/);
 
-  await press(page, "b_runApi", "Запустить проверки API");
+  await press(page, "b_runApi", "Расширенный тест");
   await expect
     .poll(() => kp(page, (k) => k.ctx.probe.results().filter((r: any) => r.id === "CDG-01" || r.id === "CDG-02").map((r: any) => `${r.id}:${r.ok}`).sort()),
       { message: "CDG-01 и CDG-02 пройдены", timeout: 20_000, intervals: [200] })

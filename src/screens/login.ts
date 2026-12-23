@@ -47,7 +47,7 @@ function bareUri(uri: string): string {
  */
 function codeImage(code: string): string {
   const text = code.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const w = Math.max(900, code.length * 112);
+  const w = Math.max(900, code.length * 170);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 220"><text x="50%" y="50%" dominant-baseline="central" ` +
     `text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-size="150" font-weight="500" letter-spacing="18" fill="#fff">${text}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -59,12 +59,12 @@ function screen(items: MsxContentItem[]): MsxContentRoot {
 
 function codeScreen(ctx: AppContext, st: Extract<LoginState, { phase: "code" }>): MsxContentRoot {
   return screen([
-    { type: "space", layout: "0,0,12,2", text: T.steps(bareUri(st.verificationUri)) },
-    { id: "login_code", type: "space", layout: "2,2,8,2", color: "msx-glass", image: codeImage(st.userCode), imageFiller: "fit" },
-    { type: "space", layout: "0,4,12,1", alignment: "center", text: T.until(fmtTime(st.expiresAt)) },
+    { type: "space", layout: "0,0,7,1", text: T.steps(bareUri(st.verificationUri)) },
+    { id: "login_code", type: "space", layout: "0,1,7,2", color: "msx-glass", image: codeImage(st.userCode), imageFiller: "fit" },
+    { type: "space", layout: "0,3,7,2", alignment: "center", text: T.until(fmtTime(st.expiresAt)) + "{br}После ввода экран обновится сам" },
     // Первой и в фокусе — безопасная проверка: OK по привычке не должен менять код, пока его вводят (V-02).
     { type: "button", layout: "0,5,4,1", label: T.check, action: commitMsg(msgs.act("login", "check")), focus: true },
-    { type: "button", layout: "4,5,4,1", label: T.newCode, action: commitMsg(msgs.act("login", "new")) },
+    { type: "button", layout: "4,5,3,1", label: T.newCode, action: commitMsg(msgs.act("login", "new")) },
     { type: "button", layout: "8,5,4,1", label: T.probe, action: contentAction(ctx.P, ids.probe()) },
   ]);
 }

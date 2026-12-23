@@ -82,7 +82,7 @@ test("E-29: «Фильмы» из меню → красная → «Год: 2010
   const m0 = await mark(page);
   await toMenu(page, "Фильмы");
   await answered(page, ids.list(movies()), m0);
-  await expectContent(page, "Обновлённые · 203 фильма");
+  await expectContent(page, "Фильтры · 203 фильма");
 
   const c0 = await callCount();
   const m1 = await mark(page);
@@ -115,7 +115,7 @@ test("E-29: «Фильмы» из меню → красная → «Год: 2010
   const m3 = await mark(page);
   await toMenu(page, "Сериалы");
   await answered(page, ids.list(encodeListKey({ src: "catalog", type: "serial", sort: "-updated" })), m3);
-  await expectContent(page, /Обновлённые · \d+ сериал/);
+  await expectContent(page, /Фильтры · \d+ сериал/);
   await expect(content(page)).not.toContainText("2010-е");
   const m4 = await mark(page);
   await toMenu(page, "Фильмы");
@@ -129,7 +129,7 @@ test("E-29: «Фильмы» из меню → красная → «Год: 2010
   await filtersRow(page, "Сбросить фильтры");
   await expect(panel(page)).toBeHidden();
   await answered(page, ids.list(movies()), m5);
-  await expectContent(page, "Обновлённые · 203 фильма");
+  await expectContent(page, "Фильтры · 203 фильма");
   await expect(content(page)).not.toContainText("2010-е");
 });
 
@@ -147,7 +147,7 @@ test("E-41: фильтры без результата — «Ничего не �
   const m1 = await mark(page);
   await page.keyboard.press("Enter");
   await answered(page, ids.list(movies()), m1);
-  await expectContent(page, "Обновлённые · 203 фильма");
+  await expectContent(page, "Фильтры · 203 фильма");
   await expect(content(page)).not.toContainText("Ничего не найдено");
   await expect(menuSelected(page), "«Сбросить» не уводит из раздела").toHaveText("Фильмы");
   expect((await callsSince(c0, /^\/v1\/items$/)).some((c) => c.q.get("country") !== null), "без страны").toBe(false);

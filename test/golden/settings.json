@@ -33,6 +33,30 @@
       "type": "space",
       "layout": "0,0,12,1",
       "offset": "0,0.5,0,-0.5",
+      "headline": "Сеть и сервер видео"
+    },
+    {
+      "id": "s_cdn",
+      "label": "Скорость серверов KinoPub",
+      "extensionLabel": "",
+      "action": "content:request:interaction:probe:cdn@https://example.github.io/msx/app/index.html"
+    },
+    {
+      "id": "s_loc",
+      "label": "CDN-сервер",
+      "extensionLabel": "По умолчанию (Нидерланды)",
+      "action": "panel:request:interaction:panel:loc@https://example.github.io/msx/app/index.html"
+    },
+    {
+      "id": "s_probe",
+      "label": "Диагностика",
+      "extensionLabel": "",
+      "action": "content:request:interaction:probe@https://example.github.io/msx/app/index.html"
+    },
+    {
+      "type": "space",
+      "layout": "0,0,12,1",
+      "offset": "0,0.5,0,-0.5",
       "headline": "Воспроизведение"
     },
     {
@@ -72,12 +96,6 @@
       "action": "panel:request:interaction:panel:setting:seek@https://example.github.io/msx/app/index.html"
     },
     {
-      "id": "s_cdn",
-      "label": "Скорость серверов KinoPub",
-      "extensionLabel": "",
-      "action": "content:request:interaction:probe:cdn@https://example.github.io/msx/app/index.html"
-    },
-    {
       "type": "space",
       "layout": "0,0,12,1",
       "offset": "0,0.5,0,-0.5",
@@ -91,8 +109,9 @@
     },
     {
       "id": "s_device",
-      "label": "Название",
-      "extensionLabel": "kpmock TV"
+      "type": "space",
+      "layout": "0,0,12,1",
+      "text": "{col:msx-white}Название · kpmock TV"
     },
     {
       "type": "space",
@@ -102,8 +121,9 @@
     },
     {
       "id": "s_account",
-      "label": "Подписка",
-      "extensionLabel": "До 31.01.2026, осталось 30 дн."
+      "type": "space",
+      "layout": "0,0,12,1",
+      "text": "{col:msx-white}Подписка · До 31.01.2026, осталось 30 дн."
     },
     {
       "id": "s_logout",
@@ -124,14 +144,8 @@
       "action": "panel:request:interaction:panel:setting:mode@https://example.github.io/msx/app/index.html"
     },
     {
-      "id": "s_loc",
-      "label": "CDN-сервер",
-      "extensionLabel": "По умолчанию (Нидерланды)",
-      "action": "panel:request:interaction:panel:loc@https://example.github.io/msx/app/index.html"
-    },
-    {
       "id": "s_ac3",
-      "label": "Разрешить AC3",
+      "label": "Выбирать AC3 автоматически",
       "extensionLabel": "Выкл",
       "action": "panel:request:interaction:panel:setting:ac3@https://example.github.io/msx/app/index.html"
     },
@@ -151,14 +165,14 @@
       "id": "s_bufferResume",
       "label": "Буфер продолжения",
       "extensionLabel": "6 с",
-      "action": "panel:request:interaction:panel:setting:bufferResume@https://example.github.io/msx/app/index.html"
+      "action": "panel:request:interaction:panel:setting:bufferResume@https://example.github.io/msx/app/index.html",
+      "break": "context:end"
     },
     {
       "id": "s_posterSize",
       "label": "Размер постеров",
       "extensionLabel": "Средние",
-      "action": "panel:request:interaction:panel:setting:posterSize@https://example.github.io/msx/app/index.html",
-      "break": "context:end"
+      "action": "panel:request:interaction:panel:setting:posterSize@https://example.github.io/msx/app/index.html"
     },
     {
       "id": "s_cardBackgrounds",
@@ -170,13 +184,7 @@
       "type": "space",
       "layout": "0,0,12,1",
       "offset": "0,0.5,0,-0.5",
-      "headline": "Для разработчика"
-    },
-    {
-      "id": "s_probe",
-      "label": "Диагностика",
-      "extensionLabel": "",
-      "action": "content:request:interaction:probe@https://example.github.io/msx/app/index.html"
+      "headline": "Media Station X"
     },
     {
       "id": "s_msx",

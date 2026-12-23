@@ -14,7 +14,7 @@ import { cdnScreen, onCdnRun, onCdnSet } from "./cdn.ts";
 import { pickTestTitle } from "./checks-api.ts";
 import { flagPanel, onFlagAct } from "./devflags.ts";
 import { buildReport, checkMark, msxText, printReport, reportScreen } from "./report.ts";
-import { API_CHECKS, CHECK_IDS } from "./runner.ts";
+import { API_CHECKS } from "./runner.ts";
 import type { CheckId, CheckResult } from "./runner.ts";
 import { CNFR_01_MS, CNFR_02_MS } from "./store.ts";
 import type { TestTitle, UnitRef } from "./store.ts";
@@ -39,16 +39,16 @@ const AUTONEXT_LEAD_SEC = 20;
 
 const T = {
   headline: "Диагностика",
-  runApi: "Запустить проверки API",
-  apiStarted: "Проверки API запущены",
+  runApi: "Расширенный тест",
+  apiStarted: "Проверяем API и устройство",
   checkStarted: (id: string): string => `Проверка ${id} запущена`,
   persist: "Записать маркер хранилища",
   persisted: "Маркер записан: перезапустите MSX и откройте Диагностику",
   login: "Вход",
   report: "Отчёт",
-  console: "Отчёт в консоль",
+  console: "В консоль",
   consoleDone: "Отчёт выведен в консоль браузера",
-  apiRoutes: "Проверить адреса API",
+  apiRoutes: "Связь с KinoPub",
   apiRoutesStarted: "Проверка адресов API запущена",
   dev: "Переключатели развилок",
   logout: "Выйти из KinoPub",
@@ -80,7 +80,7 @@ const NAMES: Readonly<Record<CheckId, string>> = {
   "CDG-10": "Холодный старт",
   "CDG-11": "Автопереход серии",
   "CDG-12": "Прокрутка и догрузка",
-  "CDG-13": "Адреса API",
+  "CDG-13": "Связь с KinoPub",
 };
 
 const GRID_W = 12;
@@ -178,12 +178,20 @@ export async function probeScreen(ctx: AppContext, page?: string): Promise<MsxCo
 
   const logged = ctx.auth.isLoggedIn();
   const byId = new Map(ctx.probe!.results().map((r) => [r.id, r]));
+  const completed = ctx.probe!.completed;
+  const batchLabel = completed === undefined ? T.runApi : `Проверено ${completed} из ${API_CHECKS.length}`;
+  const checks = (ids: CheckId[]) => ids.filter((id) => logged || PUBLIC_CHECKS.includes(id)).map((id) => checkRow(id, byId.get(id)));
   const cells: Cell[] = [
-    { ...button("b_runApi", T.runApi, chain([`info:${T.apiStarted}`, commitMsg(msgs.act("probe", "runApi"))]), 4), focus: true },
-    button("b_apiRoutes", T.apiRoutes, chain([`info:${T.apiRoutesStarted}`, commitMsg(msgs.act("probe", "run", "CDG-13"))]), 4),
+    { ...button("b_apiRoutes", T.apiRoutes, chain([`info:${T.apiRoutesStarted}`, commitMsg(msgs.act("probe", "run", "CDG-13"))]), 4), focus: true },
+    button("b_runApi", batchLabel, chain([`info:${T.apiStarted}`, commitMsg(msgs.act("probe", "runApi"))]), 4),
     button("b_report", T.report, contentAction(ctx.P, ids.probe("report:1")), 2),
     button("b_console", T.console, commitMsg(msgs.act("probe", "console")), 2),
-    ...(logged ? CHECK_IDS : PUBLIC_CHECKS).map((id) => checkRow(id, byId.get(id))),
+    ...(logged ? [row("Связь и каталог")] : []),
+    ...checks(["CDG-13", "CDG-01", "CDG-02", "CDG-03", "CDG-04", "CDG-08"]),
+    BREAK, ...(logged ? [row("Далее — запуск, хранилище и плеер ↓")] : []),
+    row("Устройство · время запуска и хранилище"),
+    ...checks(["CDG-09", "CDG-10"]),
+    ...(logged ? [BREAK, row("Воспроизведение и навигация"), ...checks(["CDG-05", "CDG-06", "CDG-07", "CDG-11", "CDG-12"]), BREAK] : []),
     ...(logged ? await playTiles(ctx) : []),
     BREAK,
     button("b_persist", T.persist, commitMsg(msgs.act("probe", "persistWrite"))),
@@ -205,7 +213,8 @@ function refresh(ctx: AppContext, toast?: string): void {
 export async function onProbeAct(ctx: AppContext, name: string, args: string[]): Promise<void> {
   switch (name) {
     case "runApi":
-      await ctx.probe!.runApi();
+      if (ctx.probe!.completed !== undefined) return;
+      await ctx.probe!.runApi(() => refresh(ctx));
       refresh(ctx);
       return;
     case "run": {

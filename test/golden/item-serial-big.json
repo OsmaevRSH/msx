@@ -11,6 +11,14 @@
     },
     "items": [
       {
+        "label": "Способ воспроизведения",
+        "action": "panel:request:interaction:panel:mode:2001@https://example.github.io/msx/app/index.html"
+      },
+      {
+        "label": "Обновить",
+        "action": "interaction:commit:message:act:item:refresh:2001"
+      },
+      {
         "label": "{ico:search} Режиссёр: Тамара Сигма",
         "action": "content:request:interaction:person:director:0KLQsNC80LDRgNCwINCh0LjQs9C80LA@https://example.github.io/msx/app/index.html"
       },
@@ -37,14 +45,6 @@
       {
         "label": "{ico:search} В ролях: Лидия Лямбда",
         "action": "content:request:interaction:person:cast:0JvQuNC00LjRjyDQm9GP0LzQsdC00LA@https://example.github.io/msx/app/index.html"
-      },
-      {
-        "label": "Способ воспроизведения",
-        "action": "panel:request:interaction:panel:mode:2001@https://example.github.io/msx/app/index.html"
-      },
-      {
-        "label": "Обновить",
-        "action": "interaction:commit:message:act:item:refresh:2001"
       }
     ]
   },
@@ -79,7 +79,7 @@
           "id": "b_wl",
           "type": "button",
           "layout": "5,3,3,1",
-          "label": "✓ В списке",
+          "label": "✓ В «Я смотрю»",
           "action": "interaction:commit:message:act:item:wl:2001:0"
         },
         {

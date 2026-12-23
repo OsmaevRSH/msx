@@ -54,10 +54,10 @@ async function option(p: Page, id: string, label: string): Promise<void> {
 
 test("E-30: «Буду смотреть» на карточке сериала — сверка, один togglewatchlist, подпись кнопки и «Я смотрю»", async () => {
   await open(page, ids.item(BIG));
-  await expectContent(page, "✓ В списке");
+  await expectContent(page, "✓ В «Я смотрю»");
   const c0 = await callCount();
   const m = await mark(page);
-  await press(page, "b_wl", "В списке");
+  await press(page, "b_wl", "В «Я смотрю»");
   await until(page, (x) => acts(x, "reload:content").length > 0, 10_000, "перерисовка карточки", m);
   await expectContent(page, "★ Буду смотреть");
   const toggles = await callsSince(c0, /^\/v1\/watching\/togglewatchlist$/);
@@ -71,20 +71,20 @@ test("E-30: «Буду смотреть» на карточке сериала �
 
   await open(page, ids.item(BIG));
   await press(page, "b_wl", "Буду смотреть");
-  await expectContent(page, "✓ В списке");
+  await expectContent(page, "✓ В «Я смотрю»");
   expect((await callsSince(c0, /^\/v1\/watching\/togglewatchlist$/)).length).toBe(2);
 });
 
-test("E-45: двойное OK на «✓ В списке» до ответа — «Убираю…» сразу, повтор «Уже выполняется», один togglewatchlist, «★ Буду смотреть»", async () => {
+test("E-45: двойное OK на «✓ В «Я смотрю»» до ответа — «Убираю…» сразу, повтор «Уже выполняется», один togglewatchlist, «★ Буду смотреть»", async () => {
   await open(page, ids.item(BIG));
-  await expectContent(page, "✓ В списке");
+  await expectContent(page, "✓ В «Я смотрю»");
   const wl = ((await answer(page, ids.item(BIG))).pages[0].items as { id?: string; action?: string }[]).find((i) => i.id === "b_wl")!.action!;
   // Ответ переключателя идёт 1,5 с: второе OK успевает до него (QA-PLAY-1).
   await mock.scenario({ rules: [{ path: "^/v1/watching/togglewatchlist$", delayMs: 1500 }] });
   try {
     const c0 = await callCount();
     const m = await mark(page);
-    await press(page, "b_wl", "В списке");
+    await press(page, "b_wl", "В «Я смотрю»");
     await until(page, (x) => acts(x, "info:Убираю…").length > 0, 5000, "сразу «Убираю…»", m);
     await exec(page, wl);
     await until(page, (x) => acts(x, "info:Уже выполняется").length > 0, 5000, "второе OK — «Уже выполняется»", m);

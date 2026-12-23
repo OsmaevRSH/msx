@@ -175,7 +175,7 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
     ]);
     const n = visible((it) => it.type === "movie" && it.year >= 2010 && it.year <= 2019 && it.kinopoisk_rating >= 7);
     assert.ok(n > 0 && n < 203, `${n}`);
-    assert.equal(f.extension, `{ico:msx-red:stop} 2010-е · КП ≥ 7 · ${fmtCount(n, FILMS)}`, "filters instead of the sort: MSX cuts the extension at ~32 chars");
+    assert.equal(f.extension, `{ico:msx-red:stop} Фильтры · 2010-е · КП ≥ 7 · ${fmtCount(n, FILMS)}`, "filters instead of the sort: MSX cuts the extension at ~32 chars");
     assert.equal(f.headline, "Фильмы · Обновлённые");
     assert.equal((f.items ?? []).length, Math.min(n, 48));
 
@@ -188,9 +188,9 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
   it("the head: «2010-е · США · КП ≥ 7 · 4K · завершённые · Драма · N» — short, in the extension, the sort only in the panel", async () => {
     const t = await make();
     const s = await list(t, { ...SERIALS, sort: "-kinopoisk_rating", genre: "9", year: "2010-2019", country: "1", kp: "7", quality: "4", fin: "1" });
-    assert.match(s.extension ?? "", /^\{ico:msx-red:stop\} 2010-е · США · КП ≥ 7 · 4K · завершённые · Драма( · \d+ сериал(а|ов)?)?$/);
+    assert.match(s.extension ?? "", /^\{ico:msx-red:stop\} Фильтры · 2010-е · США · КП ≥ 7 · 4K · завершённые · Драма( · \d+ сериал(а|ов)?)?$/);
     const far = await list(t, { ...MOVIES, country: "40", year: "2026" });
-    assert.equal(far.extension, `{ico:msx-red:stop} 2026 · ${ALL_COUNTRIES.find((c) => c.id === 40)?.title}`);
+    assert.equal(far.extension, `{ico:msx-red:stop} Фильтры · 2026 · ${ALL_COUNTRIES.find((c) => c.id === 40)?.title}`);
     assert.deepEqual(far.pages?.[0]?.items.map((i) => i.text ?? i.label), ["Ничего не найдено с этими фильтрами", "Сбросить фильтры", "Назад"]);
   });
 
@@ -208,7 +208,7 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
     const menu = await list(t, MOVIES);
     assert.equal(t.mock.calls().length, calls, "the menu key reuses the filtered list in memory");
     assert.equal(menu.flag, listFlag(key(MOVIES)));
-    assert.match(menu.extension ?? "", /^\{ico:msx-red:stop\} США · 4K/);
+    assert.match(menu.extension ?? "", /^\{ico:msx-red:stop\} Фильтры · США · 4K/);
     assert.equal((t.ctx.state.lists.get(key(usUhd)) as ListEntry | undefined)?.dataId, ids.list(key(MOVIES)));
     assert.equal(row(await panel(t, "filters", MOVIES), "Страна: США").id, "f_country", "the panel of the menu key shows the session filters");
     // Жанр из панели ключа меню: фильтры раздела остаются.
@@ -221,7 +221,7 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
     t.host.clearActions();
     await act(t, "reset");
     assert.deepEqual(actions(t), [replace(MOVIES, MOVIES)]);
-    assert.equal((await list(t, MOVIES)).extension, "{ico:msx-red:stop} Обновлённые · 203 фильма");
+    assert.equal((await list(t, MOVIES)).extension, "{ico:msx-red:stop} Фильтры · 203 фильма");
   });
 
   it("toggles: «Завершённые» on and off keep only finished serials; 4K with a type is a filter of the section", async () => {
@@ -232,7 +232,7 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
     assert.deepEqual(actions(t), [replace(SERIALS, fin)]);
     const s = await list(t, fin);
     const finished = catalog().filter((it) => it.type === "serial" && !it.deleted && !it.unlisted && it.id % 2 === 0).length;
-    assert.match(s.extension ?? "", new RegExp(`^\\{ico:msx-red:stop\\} завершённые · ${finished} сериал`));
+    assert.match(s.extension ?? "", new RegExp(`^\\{ico:msx-red:stop\\} Фильтры · завершённые · ${finished} сериал`));
     t.host.clearActions();
     await act(t, "fin", "");
     assert.deepEqual(actions(t), [replace(fin, SERIALS)]);
@@ -258,7 +258,7 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
     t.host.clearActions();
     await act(t, "reset", "s");
     assert.deepEqual(actions(t), [replaceContent(listFlag(key(none)), P, ids.list(key(MOVIES)))]);
-    assert.equal((await list(t, MOVIES)).extension, "{ico:msx-red:stop} Обновлённые · 203 фильма");
+    assert.equal((await list(t, MOVIES)).extension, "{ico:msx-red:stop} Фильтры · 203 фильма");
     // Пункт меню «4K» — раздел, а не фильтр: пустой список там без сброса (как и любой список без фильтров).
     const uhd = (await list(t, { ...UHD, genre: "99999" })).pages?.[0]?.items ?? [];
     assert.deepEqual(uhd.map((i) => i.text ?? i.label), ["Ничего не найдено", "Назад"]);
@@ -311,6 +311,6 @@ describe("catalog filters: choice, the list and the session memory (spec §11.5)
     assert.ok(sources.some((src) => src.type === "movie" && src.kp === undefined), "the plain first page is in L2");
     assert.deepEqual(sources.filter((src) => src.kp !== undefined), [], "no filtered page in L2");
     const b = await make({ storage: a.storage, mock: a.mock });
-    assert.equal((await list(b, MOVIES)).extension, "{ico:msx-red:stop} Обновлённые · 203 фильма");
+    assert.equal((await list(b, MOVIES)).extension, "{ico:msx-red:stop} Фильтры · 203 фильма");
   });
 });

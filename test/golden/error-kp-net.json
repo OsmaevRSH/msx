@@ -10,7 +10,7 @@
           "type": "space",
           "layout": "0,0,12,4",
           "headline": "{ico:msx-yellow:warning} Не удалось загрузить",
-          "text": "Нет связи с KinoPub. Проверьте VPN{br}Код: KP-NET"
+          "text": "Нет связи с KinoPub. Проверьте подключение{br}Код: KP-NET"
         },
         {
           "type": "button",

@@ -178,7 +178,8 @@ describe("searchScreen (S7, CC-06)", () => {
     const ms = performance.now() - t0;
     assert.equal(t.mock.calls().length, before);
     assertRealMs(ms, 50, "search from memory");
-    const { header, template, items: tiles, inserts, ...root } = s;
+    const { header, template, items: tiles, inserts, options, ...root } = s;
+    assert.deepEqual(options?.items, [{ icon: "search", label: "К подсказкам", key: "green", action: "[cleanup|focus:s0]" }]);
     assert.deepEqual(root, {
       type: "list", compress: true, flag: "search", cache: false, reuse: false, preload: "next", headline: "Поиск",
       extension: `{ico:search} «фи» · ${fmtCount(matches("фи"), ["результат", "результата", "результатов"])}`,
@@ -365,7 +366,7 @@ describe("onSearchInput (spec §3.4, §6.3)", () => {
     assert.deepEqual([st(t).status, st(t).error], ["error", "KP-NET"]);
     assert.equal(t.host.actions.at(-1)?.action, RELOAD);
     const s: MsxContentRoot = await t.request(ids.search());
-    assert.equal(line(s), "{ico:search} фи_ | Нет связи с KinoPub. Проверьте VPN (KP-NET)");
+    assert.equal(line(s), "{ico:search} фи_ | Нет связи с KinoPub. Проверьте подключение (KP-NET)");
     assert.equal(s.items, undefined);
   });
 
@@ -649,6 +650,7 @@ describe("explicit public search", () => {
     await settle(t);
     const page = await t.request(ids.search());
     assert.equal(calls.length, 0);
+    assert.equal(page.options?.items?.[0]?.action, "[cleanup|focus:kp_suggest]");
     assert.equal(kb(page).items.find(i => i.id === "kp_suggest")?.action, "interaction:commit:message:search:control:suggest");
     ctl(t, "suggest");
     ctl(t, "suggest");
