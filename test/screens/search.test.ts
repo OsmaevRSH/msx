@@ -635,3 +635,62 @@ describe("recent queries (S7, kp.cfg.recent)", () => {
     assert.ok(!stored.includes("тест"));
   });
 });
+
+describe("explicit public search", () => {
+  it("only after a click, sends just the query and returns safe, distinct card actions", async () => {
+    const t = await opened();
+    const calls: [string, RequestInit][] = [];
+    t.ctx.fetch = async (url, init) => {
+      calls.push([url, init]);
+      return Response.json([{ id: 113, value: "Матрица / The Matrix (1999)", type: "movie" },
+        { id: 113, value: "Duplicate" }, { id: "action:bad", value: "No" }, { id: 2, value: "{foo}" }]);
+    };
+    type(t, "матрица");
+    await settle(t);
+    const page = await t.request(ids.search());
+    assert.equal(calls.length, 0);
+    assert.equal(kb(page).items.find(i => i.id === "kp_suggest")?.action, "interaction:commit:message:search:control:suggest");
+    ctl(t, "suggest");
+    ctl(t, "suggest");
+    await settle(t);
+    assert.equal(calls.length, 1);
+    const [url, init] = calls[0]!;
+    assert.equal(url, "https://api.kinopub.link/v1.1/autocomplete?query=" + encodeURIComponent("матрица"));
+    assert.deepEqual([init.credentials, init.referrerPolicy, init.headers, init.redirect], ["omit", "no-referrer", undefined, "error"]);
+    assert.equal(st(t).status, "suggestions");
+    assert.deepEqual(st(t).hints?.map(i => i.id), [113, 2]);
+    assert.equal(st(t).hints?.[1]?.title, "foo");
+    assert.equal(col(await t.request(ids.search()))[0]?.action, contentAction(TEST_P, ids.item(113)));
+  });
+
+  it("ignores stale suggestions and does not replace ordinary results", async () => {
+    const t = await opened();
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>(resolve => { finish = resolve; });
+    t.ctx.fetch = () => pending;
+    type(t, "мат");
+    await settle(t);
+    ctl(t, "suggest");
+    ctl(t, "clear");
+    type(t, "фил");
+    await settle(t);
+    finish(Response.json([{ id: 113, value: "Матрица" }]));
+    await t.clock.advance(50);
+    assert.equal(st(t).status, "ready");
+    assert.equal(st(t).query, "фил");
+    assert.ok(st(t).items.length > 0);
+  });
+
+  it("allows retry after an unavailable or empty public response", async () => {
+    const t = await opened();
+    type(t, "мат");
+    await settle(t);
+    for (const [res, status] of [[new Response("", {status: 503}), "suggestError"], [Response.json([]), "noSuggestions"]] as const) {
+      t.ctx.fetch = async () => res;
+      ctl(t, "suggest");
+      await settle(t);
+      assert.equal(st(t).status, status);
+      assert.ok(kb(await t.request(ids.search())).items.some(i => i.id === "kp_suggest"));
+    }
+  });
+});

@@ -95,6 +95,9 @@ function hint(s: SearchView): string {
     case "short": return T.short;
     case "loading": return T.loading;
     case "empty": return T.empty;
+    case "suggestions": return "Подсказки KinoPub";
+    case "noSuggestions": return "Нет подсказок";
+    case "suggestError": return "Подсказки недоступны";
     case "ready": {
       const found = `${T.found}${s.total ?? s.items.length}`;
       return s.shown === undefined ? found : `${found}, ${T.shown} ${s.shown} — ${T.refine}`;
@@ -129,6 +132,9 @@ function column(ctx: AppContext, s: SearchView): MsxContentItem[] {
   const hints = (s.hints ?? []).slice(0, RECENT_MAX);
   if (hints.length > 0) {
     return hints.map((it, n) => row(n, { icon: KIND_ICONS[it.type] ?? "movie", label: hintLabel(it), action: contentAction(ctx.P, ids.item(it.id)) }));
+  }
+  if (s.status === "empty" || s.status === "error" || s.status === "suggestError" || s.status === "noSuggestions") {
+    return [row(0, { id: "kp_suggest", icon: "search", label: "Резервный поиск", action: commitMsg(msgs.searchControl("suggest")) })];
   }
   return recentShown(ctx, s).map((q, n) => row(n, { icon: "history", label: q, action: commitMsg(msgs.searchRecent(n)) }));
 }

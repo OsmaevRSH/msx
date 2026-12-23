@@ -30,7 +30,7 @@ export interface ListState { key: string; items: Titled[]; page: number; totalPa
 export interface SearchState {
   query: string; lang: "ru" | "en"; items: ItemSummary[]; page: number; totalPages: number;
   done: boolean; seq: number; timer?: TimerId;
-  status: "idle" | "short" | "loading" | "ready" | "empty" | "error"; error?: KpErrorCode;
+  status: "idle" | "short" | "loading" | "ready" | "empty" | "error" | "suggestions" | "noSuggestions" | "suggestError"; error?: KpErrorCode;
 }
 
 /** Сведения MSX о ТВ из `requestData("info")` в `ready`; без IP и идентификаторов устройства. */

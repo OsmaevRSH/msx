@@ -16,6 +16,7 @@ import { flagPanel, onFlagAct } from "./devflags.ts";
 import { buildReport, checkMark, msxText, printReport, reportScreen } from "./report.ts";
 import { API_CHECKS, CHECK_IDS } from "./runner.ts";
 import type { CheckId, CheckResult } from "./runner.ts";
+import { CNFR_01_MS, CNFR_02_MS } from "./store.ts";
 import type { TestTitle, UnitRef } from "./store.ts";
 import { gridBegin, gridCheck } from "./tv-checks.ts";
 
@@ -124,6 +125,16 @@ function grid(cells: Cell[]): MsxContentPage[] {
 /** Строка CDG; у проверок уровня API — запуск по нажатию. */
 function checkRow(id: CheckId, r: CheckResult | undefined): MsxContentItem {
   const item: MsxContentItem = { id: `c_${id}`, type: "control", layout: "0,0,6,1", label: msxText(`${id} · ${NAMES[id]} ${checkMark(r)}`) };
+  if (id === "CDG-10" && r && r.ok !== null) {
+    const { firstReadyMs, lastReadyMs, readyP95, n } = r.values;
+    if (typeof firstReadyMs === "number" && typeof lastReadyMs === "number" && typeof readyP95 === "number") {
+      const first = firstReadyMs > CNFR_02_MS ? `первый ${firstReadyMs} > ${CNFR_02_MS}` : "";
+      const cached = n && readyP95 > CNFR_01_MS ? `p95 ${readyP95} > ${CNFR_01_MS}` : "";
+      const why = [first, cached].filter(Boolean).join(", ");
+      item.layout = "0,0,12,1";
+      item.label = msxText(`${id} ${checkMark(r)} Запуск · ${why ? why + " мс · " : ""}последний ${lastReadyMs} мс`);
+    }
+  }
   if (API_CHECKS.includes(id) || id === "CDG-13") item.action = chain([`info:${T.checkStarted(id)}`, commitMsg(msgs.act("probe", "run", id))]);
   return item;
 }

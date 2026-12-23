@@ -1,3 +1,4 @@
+import { objs, parseListItem, str } from "../api/parse.ts";
 import type { AppContext } from "../app/context.ts";
 import type { ItemSummary, Page } from "../api/models.ts";
 import { toKpError } from "../core/errors.ts";
@@ -120,8 +121,52 @@ function typed(ctx: AppContext, q: string, ch: string): string | undefined {
   return q.length < MAX_CHARS ? q + ch : undefined;
 }
 
+// Только по нажатию. Отдельный публичный сервис получает строку без токена и без cookies.
+// Ответ содержит только названия и id. Карточку открывает обычный API.
+async function suggest(ctx: AppContext, s: SearchEntry): Promise<void> {
+  const q = norm(s.query);
+  if (q.length < MIN_CHARS || !ctx.current.isCurrent(ids.search())) return;
+  const seq = ++s.seq;
+  s.status = "loading";
+  delete s.error;
+  delete s.hints;
+  ctx.host.executeAction("reload:content");
+  const ac = new AbortController();
+  const timer = ctx.clock.setTimeout(() => ac.abort(), 6000);
+  try {
+    const res = await ctx.fetch("https://api.kinopub.link/v1.1/autocomplete?query=" + encodeURIComponent(q), {
+      method: "GET", credentials: "omit", mode: "cors", redirect: "error", referrerPolicy: "no-referrer", signal: ac.signal,
+    });
+    if (!res.ok) throw new Error();
+    const data: unknown = await res.json();
+    if (seq !== s.seq) return;
+    if (!Array.isArray(data)) throw new Error();
+    const hints: ItemSummary[] = [];
+    for (const entry of objs(data)) {
+      const title = str(entry.value).replace(/[{}]/g, "").trim();
+      const it = parseListItem({ id: entry.id, type: entry.type, title });
+      if (!title || !it || !Number.isSafeInteger(it.id) || hints.some((h) => h.id === it.id)) continue;
+      hints.push(it);
+      if (hints.length === RECENT_MAX) break;
+    }
+    s.hints = hints;
+    s.status = hints.length ? "suggestions" : "noSuggestions";
+  } catch {
+    if (seq !== s.seq) return;
+    s.status = "suggestError";
+  } finally {
+    ctx.clock.clearTimeout(timer);
+  }
+  if (ctx.current.isCurrent(ids.search())) ctx.host.executeAction("reload:content");
+}
+
 function control(ctx: AppContext, s: SearchEntry, c: SearchControl): void {
   switch (c) {
+    case "suggest":
+      if (s.status === "empty" || s.status === "error" || s.status === "suggestError" || s.status === "noSuggestions") {
+        void suggest(ctx, s);
+      }
+      return;
     case "back":
       edit(ctx, s, s.query.slice(0, -1));
       return;

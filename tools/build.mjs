@@ -77,7 +77,7 @@ function positiveInt(name, value) {
 
 /** `connect-src`: API и хосты видео KinoPub — их читает только тест скорости CDN (спец. §15.4, §16.7). */
 export function csp(apiBases) {
-  const connect = [...new Set(apiBases.map((u) => new URL(u).origin)), ...CDN_SOURCES].join(" ");
+  const connect = [...new Set(apiBases.map((u) => new URL(u).origin)), ...CDN_SOURCES, "https://api.kinopub.link/v1.1/autocomplete"].join(" ");
   return `default-src 'none'; script-src 'self'; connect-src ${connect}; img-src data:; style-src 'unsafe-inline'`;
 }
 

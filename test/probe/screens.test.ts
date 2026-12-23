@@ -72,6 +72,19 @@ describe("probeScreen (spec §16.2, decision R-11)", () => {
     assert.equal(t.mock.calls().length, 0);
   });
 
+  it("CDG-10 distinguishes an old slow start from a fast latest start without contacting KinoPub", async () => {
+    const t = await make();
+    await probe(t);
+    for (const [firstReadyMs, readyP95, reason] of [[2501, 200, "первый 2501 > 2500"], [500, 801, "p95 801 > 800"]] as const) {
+      t.ctx.probe!.record({ id: "CDG-10", at: 1, ok: false, summary: "", values: { n: 5, firstReadyMs, readyP95, lastReadyMs: 200 } });
+      const row = byId(await probe(t), "c_CDG-10");
+      assert.ok(row?.label?.includes(reason));
+      assert.ok(row?.label?.includes("последний 200 мс"));
+      assert.ok(row?.layout?.endsWith(",12,1"));
+    }
+    assert.equal(t.mock.calls().length, 0);
+  });
+
   it("offers a separate public button to check the trusted API addresses", async () => {
     const t = await make();
     const root = await probe(t);

@@ -126,7 +126,7 @@ describe("build: CSP", () => {
     const res = await buildTo();
     assert.equal(
       cspOf(read(res.outDir, "app/index.html")),
-      `default-src 'none'; script-src 'self'; connect-src https://api.service-kp.com https://api.srvkp.com ${CDN}; ` +
+      `default-src 'none'; script-src 'self'; connect-src https://api.service-kp.com https://api.srvkp.com ${CDN} https://api.kinopub.link/v1.1/autocomplete; ` +
         "img-src data:; style-src 'unsafe-inline'",
     );
     assert.equal(CDN, CDN_SOURCES.join(" "), "one list for CSP and for the test's own check (cspAllows)");
@@ -134,12 +134,12 @@ describe("build: CSP", () => {
 
   it("API_BASE overrides the first connect-src origin", async () => {
     const res = await buildTo({ API_BASE: "http://127.0.0.1:8787" });
-    assert.ok(cspOf(read(res.outDir, "app/index.html")).includes(`connect-src http://127.0.0.1:8787 https://api.srvkp.com ${CDN};`));
+    assert.ok(cspOf(read(res.outDir, "app/index.html")).includes(`connect-src http://127.0.0.1:8787 https://api.srvkp.com ${CDN} https://api.kinopub.link/v1.1/autocomplete;`));
   });
 
   it("identical API origins are listed once", async () => {
     const res = await buildTo({ API_BASE: "http://127.0.0.1:8787", API_FALLBACK_BASE: "http://127.0.0.1:8787/" });
-    assert.ok(cspOf(read(res.outDir, "app/index.html")).includes(`connect-src http://127.0.0.1:8787 ${CDN};`));
+    assert.ok(cspOf(read(res.outDir, "app/index.html")).includes(`connect-src http://127.0.0.1:8787 ${CDN} https://api.kinopub.link/v1.1/autocomplete;`));
   });
 });
 

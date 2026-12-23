@@ -387,6 +387,17 @@ describe("CDG-10: cold start against CNFR-01/02", () => {
     assert.equal(r.ok, true, r.summary);
   });
 
+  it("an old slow first start still fails with a fast latest boot and no API calls", async () => {
+    const storage = new MemoryStorage();
+    const first = await make({ storage, clock: new FakeClock(FAKE_EPOCH, 2800) });
+    await ready(first);
+    const latest = await make({ storage, mock: first.mock, clock: new FakeClock(FAKE_EPOCH, 200) });
+    await ready(latest);
+    const r = await run(latest, "CDG-10");
+    assert.deepEqual([r.ok, r.values.firstReadyMs, r.values.lastReadyMs, r.values.readyP95], [false, 2800, 200, 200]);
+    assert.equal(latest.mock.calls().length, 0);
+  });
+
   it("a second ready in the same boot adds no record", async () => {
     const t = await make();
     await ready(t);

@@ -36,8 +36,8 @@ const QUOTA_CAP = 8_000_000;
 /** Блоки заполнения квоты, символов: грубо, затем точнее (точность ≈ 1 КБ). */
 const QUOTA_STEPS = [50_000, 5_000, 500];
 const QUOTA_MIN = 1_500_000;
-const CNFR_01_MS = 800;
-const CNFR_02_MS = 2500;
+export const CNFR_01_MS = 800;
+export const CNFR_02_MS = 2500;
 const NS: readonly Ns[] = ["auth", "cfg", "out", "l2"];
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
